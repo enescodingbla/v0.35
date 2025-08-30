@@ -1,0 +1,3769 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Fahrschule • Mobile Quiz (Click‑Solid + Theme Fix)</title>
+  <meta name="description" content="Fahrschule Quiz • Click-solid Events • Bottom-Tabbar • Spielmodi • Regelkarte • Theme Toggle Fix" />
+  <style>
+    :root{
+      --radius: 18px; --shadow: 0 14px 34px rgba(0,0,0,.12), 0 8px 18px rgba(0,0,0,.08);
+      --trans-fast: 160ms cubic-bezier(.22,.61,.36,1); --trans-slow: 300ms cubic-bezier(.22,.61,.36,1);
+      --bg1:#fdfdff; --bg2:#f3f6fb; --txt:#20222a; --sub:#555b6d;
+      --grad: radial-gradient(900px 500px at 80% -10%, rgba(255,98,0,.06), transparent 40%),
+              radial-gradient(900px 500px at 10% -10%, rgba(255,0,132,.06), transparent 40%),
+              radial-gradient(900px 500px at 90% 10%, rgba(0,255,247,.05), transparent 40%),
+              linear-gradient(180deg, var(--bg1), var(--bg2));
+      --accent-ig1:#f77737; --accent-ig2:#ae32ff; --accent-ig3:#ff2d55; --accent-cyan:#00d9d0;
+      --surface: rgba(255,255,255,0.72); --border:rgba(200,200,210,0.6);
+      --good:#27b08b; --bad:#e64980; --warn:#f4a261; --safe-b: env(safe-area-inset-bottom, 0); --safe-t: env(safe-area-inset-top, 0);
+    }
+    html[data-theme="dark"]{ --shadow: 0 14px 34px rgba(0,0,0,.45), 0 8px 18px rgba(0,0,0,.35);
+      --bg1:#0a0a0b; --bg2:#101016; --txt:#f6f7fb; --sub:#aab0c0;
+      --grad: radial-gradient(900px 500px at 80% -10%, rgba(255,98,0,.10), transparent 40%),
+              radial-gradient(900px 500px at 10% -10%, rgba(255,0,132,.10), transparent 40%),
+              radial-gradient(900px 500px at 90% 10%, rgba(0,255,247,.08), transparent 40%),
+              linear-gradient(180deg, var(--bg1), var(--bg2));
+      --surface: rgba(12,14,20,0.65); --border:#23263a;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;scroll-behavior:smooth}
+    body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;color:var(--txt);
+      background: var(--grad); -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%; overflow-x:hidden;
+      transition: background var(--trans-slow), color var(--trans-slow);
+    }
+    .app{min-height:100dvh; padding-top:var(--safe-t); display:grid; grid-template-rows:1fr auto}
+    main{padding:12px}
+    .card{background:var(--surface); border:none; border-radius:18px; box-shadow:var(--shadow);
+      backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); position:relative; overflow:hidden; padding:14px;
+      animation: fadeInUp .35s ease both;
+    }
+    @keyframes fadeInUp{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)}}
+    .stack{display:grid; gap:12px; max-width:760px; margin-inline:auto}
+    .hd{display:flex; align-items:center; gap:10px; margin-bottom:8px}
+    .hd h2{margin:0; font-size:18px}
+    .hd .desc{color:var(--sub); font-size:13px}
+    .diffs, .modes{display:flex; gap:8px; flex-wrap:wrap}
+    .chip{position:relative; padding:10px 14px;border-radius:999px;border:none;background:#fff; cursor:pointer; font-weight:700; transition: transform var(--trans-fast), background var(--trans-fast)}
+    html[data-theme="dark"] .chip{background:#11131c;color:#f6f7fb;border-color:#2b324a}
+    .chip.sel{outline:0;background:#fff;border-color:transparent;box-shadow:0 6px 22px rgba(0,0,0,.06),0 0 0 2px rgba(0,217,208,.25)}
+    .chip.sel::after{content:'✓';position:absolute; right:-8px; top:-8px; width:22px; height:22px; border-radius:50%; display:grid; place-items:center;
+      background: linear-gradient(90deg,var(--accent-ig2),var(--accent-ig3),var(--accent-ig1)); color:#fff; font-size:12px; font-weight:800; box-shadow: 0 6px 14px rgba(0,0,0,.18)}
+    .chip[data-mode="classic"].sel{ box-shadow: 0 0 0 2px rgba(91,140,255,.35), 0 8px 24px rgba(91,140,255,.18) }
+    .chip[data-mode="image"].sel{   box-shadow: 0 0 0 2px rgba(0,217,208,.35), 0 8px 24px rgba(0,217,208,.18) }
+    .chip[data-mode="drag"].sel{    box-shadow: 0 0 0 2px rgba(255,183,3,.35), 0 8px 24px rgba(255,183,3,.18) }
+    .chip[data-mode="blitz"].sel{   box-shadow: 0 0 0 2px rgba(255,45,85,.35), 0 8px 24px rgba(255,45,85,.18) }
+    .chip[data-diff="easy"].sel{   box-shadow: 0 0 0 2px rgba(39,176,139,.35), 0 8px 24px rgba(39,176,139,.18) }
+    .chip[data-diff="medium"].sel{ box-shadow: 0 0 0 2px rgba(246,162,97,.35), 0 8px 24px rgba(246,162,97,.18) }
+    .chip[data-diff="hard"].sel{   box-shadow: 0 0 0 2px rgba(230,73,128,.35), 0 8px 24px rgba(230,73,128,.18) }
+    .progress{height:12px;background:rgba(255,255,255,0.5);border:none;border-radius:999px;overflow:hidden}
+    html[data-theme="dark"] .progress{background:#0f1118}
+    .progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-ig2),var(--accent-ig3),var(--accent-ig1));width:0%;transition:width var(--trans-fast)}
+    .answers{display:grid; gap:10px}
+    .ans{padding:16px;border-radius:14px;border:none; background:#fff; display:flex; align-items:center; gap:12px; font-size:17px; cursor:pointer; transition:transform var(--trans-fast), background var(--trans-fast)}
+    html[data-theme="dark"] .ans{background:#131725;border-color:#2b324a;color:#f6f7fb}
+    .ans .tag{width:28px;height:28px;border-radius:10px; display:grid; place-items:center; background:linear-gradient(90deg,var(--accent-ig2),var(--accent-ig3)); color:#fff; font-weight:800}
+    .ans.sel{outline:2px solid var(--accent-cyan); background:rgba(255,255,255,0.9)}
+    html[data-theme="dark"] .ans.sel{background:#0f1322}
+    .btn{appearance:none;border:none;border-radius:14px;padding:14px 16px; font-weight:800; cursor:pointer; box-shadow:var(--shadow);
+      transition: transform var(--trans-fast), filter var(--trans-fast), background var(--trans-fast), color var(--trans-fast)}
+    .btn.primary{color:#fff;background:linear-gradient(90deg, var(--accent-ig2), var(--accent-ig3) 40%, var(--accent-ig1))}
+    .btn.secondary{background:var(--surface); border:none; color:var(--txt)}
+    .row{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+    .badge{border:none; background:rgba(255,255,255,0.7); border-radius:999px; padding:6px 10px; font-size:12px; color:var(--sub)}
+    .bubble{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:none;background:rgba(255,255,255,0.8)}
+    .bubble.warn{box-shadow:0 0 0 2px rgba(247, 119, 55, .25)}
+    .bubble.danger{box-shadow:0 0 0 2px rgba(255, 45, 85, .25); animation: pulse 1s infinite}
+    @keyframes pulse{0%,100%{transform:translateZ(0)}50%{transform:scale(1.02)}}
+    .muted{color:var(--sub);font-size:13px}
+    .input{width:100%;padding:12px 14px;border-radius:12px;border:none;background:rgba(255,255,255,0.8);color:var(--txt)}
+    .imgWrap{display:grid; place-items:center; margin:8px 0 12px}
+    .imgCard{width:100%; max-width:520px; aspect-ratio: 16/9; border-radius:16px; border:none; background:#fff; display:grid; place-items:center; font-size:72px}
+    .dragStage{position:relative; width:100%; max-width:520px; aspect-ratio:16/9; border-radius:16px; border:1px dashed var(--border); margin:8px 0 12px; background:rgba(255,255,255,.6)}
+    .dropzone{position:absolute; inset:auto; width:120px; height:120px; border:2px dashed var(--accent-cyan); border-radius:14px; display:grid; place-items:center; color:var(--sub); font-size:12px}
+    .dropzone.center{left:50%; top:50%; transform:translate(-50%,-50%)}
+    .draggable{display:inline-flex; align-items:center; justify-content:center; width:64px; height:64px; border-radius:14px; border:none; background:#fff; cursor:grab; touch-action:none; user-select:none; font-size:26px}
+    .hide{display:none !important} .narrow{max-width:760px; margin-inline:auto}
+    .homeCenter{ min-height: calc(100dvh - 200px); padding-top: 20px; padding-bottom: 20px; place-content: center; align-items: stretch; grid-auto-rows: 1fr; }
+    .homeCenter > .card{height: 100%;}
+    @media(max-width:899px){
+      .homeCenter > .card{ max-height: calc(50dvh - 30px); overflow-y: auto; }
+      .homeCenter .bd{font-size: 0.95rem;} .homeCenter .hd h2{font-size: 1rem;} .homeCenter .hd .desc{font-size: 0.8rem;}
+    }
+    .tabbar{ position:sticky; bottom:0; z-index:40; padding:8px 10px calc(8px + var(--safe-b)); background:var(--surface); backdrop-filter: blur(14px);
+      border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .tab{appearance:none;border:none;border-radius:14px;padding:10px 8px;background:rgba(255,255,255,0.72); border:none; display:flex; flex-direction:column; align-items:center; gap:2px; font-weight:700; cursor:pointer}
+    html[data-theme="dark"] .tab{background:rgba(255,255,255,0.06)} .tab.sel{outline:2px solid var(--accent-cyan); background:#fff}
+    html[data-theme="dark"] .tab.sel{background:#12131a} .tab .ico{font-size:18px}
+    @media(min-width:900px){ .stack{grid-template-columns:1fr 1fr; max-width:900px;} .app{grid-template-rows:1fr auto} }
+    /* Rules card */
+
+    /* === Micro-animations === */
+    .btn:active{ transform: translateY(1px) scale(.99); }
+    .btn:hover{ filter: brightness(1.02); }
+    .chip{ transition: transform var(--trans-fast), box-shadow var(--trans-fast), background var(--trans-fast); }
+    .chip:active{ transform: scale(.98); }
+    .ans{ position:relative; overflow:hidden; }
+    .ans:active{ transform: translateY(1px); }
+    @keyframes subtlePulse{ 0%,100%{ transform:translateZ(0) } 50%{ transform:scale(1.02) } }
+    /* Pulse when last 5s */
+    .bubble.danger, .bubble.warn{ animation: subtlePulse 1s infinite; }
+    /* Gradient button animation */
+    @keyframes flow {
+      0%{ background-position:0% 50% }
+      50%{ background-position:100% 50% }
+      100%{ background-position:0% 50% }
+    }
+    .btn.primary{
+      background: linear-gradient(90deg, var(--accent-ig2), var(--accent-ig3) 40%, var(--accent-ig1));
+      background-size: 200% 200%;
+      animation: flow 6s ease infinite;
+    }
+
+    /* === Gradient headers in cards === */
+    .card .hd{
+      padding:8px 10px;
+      margin:-4px -4px 8px -4px;
+      border-radius:14px;
+      background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,.2));
+    }
+    html[data-theme="dark"] .card .hd{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+    }
+
+    /* === Rules card translucency already present; slightly stronger glass === */
+    .rulesCard{ backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+    /* === Tabbar glass + slightly larger tap targets on mobile === */
+    .tabbar{ backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    @media(max-width:480px){
+      .tab{ padding:12px 10px; }
+      .btn{ padding:16px 18px; font-size:1rem; }
+    }
+
+    /* === Confetti particles === */
+    .confetti{
+      position: fixed; inset:0; pointer-events:none; overflow:hidden; z-index:999;
+    }
+    .confetti i{
+      position:absolute; width:8px; height:14px; opacity:.9; border-radius:2px;
+      will-change: transform, opacity;
+    }
+
+    
+    /* === Answer Reveal Animations === */
+    .ans.ok{ outline:2px solid #2ecc71; box-shadow: 0 0 0 3px rgba(46,204,113,.15); animation: popOk .35s ease; }
+    .ans.bad{ outline:2px solid #ff2d55; box-shadow: 0 0 0 3px rgba(255,45,85,.15); animation: popBad .35s ease; }
+    @keyframes popOk{ 0%{transform:scale(.98)} 100%{transform:scale(1)} }
+    @keyframes popBad{ 0%{transform:scale(.98)} 100%{transform:scale(1)} }
+
+    /* === Daily Goal Ring === */
+    .goalwrap{ display:flex; align-items:center; gap:10px; }
+    .goal{ position:relative; width:54px; height:54px; }
+    .goal svg{ transform: rotate(-90deg); }
+    .goal .txt{ position:absolute; inset:0; display:grid; place-items:center; font-size:11px; font-weight:800 }
+    .goal .sub{ font-size:10px; color:var(--sub) }
+
+    /* === Achievements === */
+    .achv{ display:flex; gap:6px; flex-wrap:wrap; margin-top:8px }
+    .badge.ach{ display:inline-flex; gap:6px; align-items:center; padding:6px 10px; border-radius:12px; border:none; background:rgba(255,255,255,.75) }
+    html[data-theme="dark"] .badge.ach{ background:#12131a }
+
+    /* === Sharecard button === */
+    .btn.share{ display:inline-flex; align-items:center; gap:8px }
+
+    /* === Skeleton loader === */
+    .skeleton{ position:fixed; inset:0; z-index:50; background: linear-gradient(90deg, #f6f7fb 25%, #eceff4 37%, #f6f7fb 63%);
+      background-size: 400% 100%; animation: shimmer 1.1s infinite; opacity:.85; }
+    html[data-theme="dark"] .skeleton{ background: linear-gradient(90deg, #141622 25%, #191c2b 37%, #141622 63%); }
+    @keyframes shimmer{ 0%{ background-position: 100% 0 } 100%{ background-position: -100% 0 } }
+
+    /* === Seasonal accent (auto) === */
+    :root[data-season="summer"]{ --accent-ig1:#FFB703; --accent-ig2:#00D9D0; --accent-ig3:#FF2D55; }
+    :root[data-season="autumn"]{ --accent-ig1:#f77737; --accent-ig2:#ff9f1c; --accent-ig3:#ef476f; }
+    :root[data-season="winter"]{ --accent-ig1:#84a7ff; --accent-ig2:#5b8cff; --accent-ig3:#22c9a3; }
+    :root[data-season="spring"]{ --accent-ig1:#22c9a3; --accent-ig2:#84f4c3; --accent-ig3:#5b8cff; }
+
+    /* === Streak badge === */
+    .streak{ display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; border:none;
+      background:rgba(255,255,255,.7); font-size:12px; }
+    html[data-theme="dark"] .streak{ background:#12131a }
+
+    .rules{margin-top:10px}
+    .rules.hide{display:none !important}
+    .rulesCard{ margin-top:8px; padding:10px 12px; border-radius:14px; border:none; background: rgba(255,255,255,0.75); box-shadow: var(--shadow); font-size:.95rem; }
+    html[data-theme="dark"] .rulesCard{ background:#0f1118; }
+    .rulesRow{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .rulesRow .pill{padding:6px 10px; border-radius:999px; border:none; background:rgba(255,255,255,.7)}
+    html[data-theme="dark"] .rulesRow .pill{ background:#12131a }
+  
+/* === Spieleinstellungen: gruppierter Header-Container === */
+.settings-group{
+  border:none;
+  border-radius: 18px;
+  padding: 10px;
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+html[data-theme="dark"] .settings-group{
+  background: rgba(12,14,20,0.55);
+}
+.settings-hd{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:10px;
+  margin:-2px 0 8px;
+  padding:6px 8px;
+  border-radius:12px;
+  background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,.2));
+}
+html[data-theme="dark"] .settings-hd{
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+}
+.settings-hd h2{ margin:0; font-size:18px }
+.settings-hd .sub{ margin:0; color:var(--sub); font-size:13px }
+
+
+@media (min-width: 900px) {
+  .settings-group {
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+
+/* Center settings-group when it is a grid item (desktop) */
+@media (min-width: 900px) {
+  .homeCenter { grid-template-columns: 1fr; } /* keep single column */
+  .settings-group {
+    max-width: 640px;
+    justify-self: center; /* <-- grid-based centering */
+  }
+}
+
+
+/* Logo inside gate button */
+.gate-logo{
+  width: 72px;
+  height: 72px;
+  display:block;
+}
+@media (min-width: 900px){
+  .gate-logo{ width: 80px; height: 80px; }
+}
+
+
+/* === 3s Soft Intro Animation for App on Load === */
+@keyframes appIntro {
+  0%   { opacity: 0; transform: translateY(16px) scale(0.99); filter: blur(2px); }
+  60%  { opacity: 1; transform: translateY(4px) scale(1.00);  filter: blur(0.5px); }
+  100% { opacity: 1; transform: translateY(0) scale(1.00);     filter: none; }
+}
+.app {
+  animation: appIntro 3s cubic-bezier(.22,.61,.36,1) both;
+  will-change: opacity, transform, filter;
+}
+
+
+/* === Guided Step UI (Mobile-First) === */
+.step-hd{display:flex;align-items:center;gap:8px;margin:4px 0 6px}
+.step-num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:800;font-size:12px;color:#fff;
+  background:linear-gradient(90deg,var(--accent-ig2),var(--accent-ig3),var(--accent-ig1))}
+.step-sub{color:var(--sub);font-size:12px}
+.collapsed{display:none !important}
+
+/* Sticky quiz navigation row */
+.quiz-nav{ position: sticky; bottom: 8px; z-index: 5; }
+@media (min-width: 900px){
+  .quiz-nav{ position: static; } /* on desktop it's normal flow */
+}
+
+/* Desktop: clearer 2-column layout in HOME (cards stay, but settings-group centered already) */
+@media(min-width: 900px){
+  #home.stack{ grid-template-columns: 1fr 1fr; max-width: 1000px; }
+}
+
+
+/* === Center Spieleinstellungen window on Desktop === */
+@media(min-width: 900px){
+  #home.stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 120px);
+  }
+}
+
+
+/* === Extra window style for Mode & Difficulty === */
+.mode-card, .diff-card {
+  border-radius: 16px;
+  padding: 12px;
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+html[data-theme="dark"] .mode-card,
+html[data-theme="dark"] .diff-card {
+  background: rgba(12,14,20,0.55);
+}
+
+
+
+
+
+  to   { opacity: 1; transform: translateY(0); filter: none; } 
+}
+@keyframes slideReveal { 
+  from { opacity: 0; transform: translateY(6px); } 
+  to   { opacity: 1; transform: translateY(0); } 
+}
+/* Container anim on first load */
+.app[data-calm-start="on"] main { animation: fadeLiftIn 380ms cubic-bezier(.22,.61,.36,1) both; }
+/* Stagger for the first two cards on home */
+.app[data-calm-start="on"] #home .card { opacity: 0; transform: translateY(10px); }
+.app[data-calm-start="on"] #home .card:nth-of-type(1) { animation: fadeLiftIn 380ms 60ms cubic-bezier(.22,.61,.36,1) both; }
+.app[data-calm-start="on"] #home .card:nth-of-type(2) { animation: fadeLiftIn 380ms 150ms cubic-bezier(.22,.61,.36,1) both; }
+/* Rules slide reveal */
+.rulesCard.reveal { animation: slideReveal 220ms cubic-bezier(.22,.61,.36,1) both; }
+
+/* Prefer-reduced-motion: simplify to quick fade */
+@media (prefers-reduced-motion: reduce) {
+  .app[data-calm-start="on"] main { animation: none; }
+  .app[data-calm-start="on"] #home .card,
+  .rulesCard.reveal { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
+}
+
+
+
+
+/* === Minimal White Dot Start Button === */
+.gateWrap {
+  display: grid;
+  place-items: center;
+  height: 100vh;
+}
+.gateDot {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  animation: gatePulse 1.8s ease-in-out infinite;
+  border: none;
+}
+@keyframes gatePulse {
+  0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.4); }
+  70% { box-shadow: 0 0 0 20px rgba(255,255,255,0); }
+  100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+}
+html[data-theme="dark"] .gateDot {
+  background: #fff;
+}
+.hide { display:none !important; }
+
+
+.gateDot.exit {
+  animation: gateExit .35s ease forwards;
+}
+@keyframes gateExit {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+
+/* Gate Dot emoji styling */
+.gateDot {
+  font-size: 36px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* === Contrast Fixes (Dark Mode) === */
+/* Tabbar text & icons more legible on dark */
+.tab, .tab span, .tab .ico { color: var(--txt); }
+html[data-theme="dark"] .tab{ background: rgba(255,255,255,0.08); }
+html[data-theme="dark"] .tab.sel{ background:#1a1d2a; outline:2px solid rgba(0,217,208,.45); }
+
+/* Tips badge readability */
+html[data-theme="dark"] #startRow .badge{
+  background:#151826;
+  color:#e6e9f5;
+  box-shadow: 0 0 0 2px rgba(0,217,208,.15);
+}
+
+/* Generic badge contrast on dark */
+html[data-theme="dark"] .badge{
+  background:#12131a;
+  color:#e6e9f5;
+}
+
+
+/* === Dark Mode Timer Bubble Contrast === */
+html[data-theme="dark"] .bubble{
+  background:#1b2030;
+  color:#eef2ff;
+  border:1px solid rgba(255,255,255,0.08);
+}
+html[data-theme="dark"] .bubble.warn{
+  box-shadow:0 0 0 2px rgba(247,119,55,.35);
+}
+html[data-theme="dark"] .bubble.danger{
+  box-shadow:0 0 0 2px rgba(255,45,85,.45);
+}
+
+
+/* === Dark Mode Explanations Contrast === */
+html[data-theme="dark"] #explanations li{
+  background:#151826 !important;
+  color:#e6e9f5;
+  border:1px solid #23263a;
+}
+html[data-theme="dark"] #explanations .muted{
+  color:#b7bfd6;
+}
+html[data-theme="dark"] #explanations .mono{
+  color:#f1f4ff;
+}
+
+
+/* === Profile Gate styles === */
+#profileGate .card .input{ background: rgba(255,255,255,0.85); }
+html[data-theme="dark"] #profileGate .card .input{ background:#141824; color:#e6e9f5; border:1px solid #23263a; }
+#profileGate .btn[disabled]{ opacity:.6; filter: grayscale(.2); cursor:not-allowed; }
+
+
+/* === Profile Gate: Lizenz Status === */
+#pgLicStatus.ok{ color:#27b08b; }
+#pgLicStatus.err{ color:#e64980; }
+html[data-theme="dark"] #pgLicStatus.ok{ color:#22c9a3; }
+html[data-theme="dark"] #pgLicStatus.err{ color:#ff6b9e; }
+
+
+/* === User Badge style === */
+#userBadge b{ font-weight:800; }
+
+
+/* Start-/Skeleton-Animation im Hauptfenster deaktivieren */
+.skeleton, .skeleton *,
+.start-anim, .startAnim, .intro-anim {
+  animation: none !important;
+  -webkit-animation: none !important;
+}
+
+
+/* === Icon Dashboard Styles === */
+.tiles5.centercol{display:flex;flex-direction:column;align-items:center;gap:12px}
+.tiles5.centercol .tile{width:140px;height:140px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+  border-radius:16px;border:1px solid rgba(0,0,0,.06);box-shadow:0 8px 20px rgba(0,0,0,.08);background:linear-gradient(180deg,#fff,#f6f7ff);cursor:pointer;font-weight:800}
+.tiles5.centercol .tile .ico{width:40px;height:40px;margin-bottom:6px}
+.tile.blue{background:linear-gradient(180deg,#e8f3ff,#f2f7ff)}
+.tile.purple{background:linear-gradient(180deg,#efe8ff,#f8f6ff)}
+.tile.teal{background:linear-gradient(180deg,#e6fffa,#effdfa)}
+.tile.amber{background:linear-gradient(180deg,#fff3d6,#fff0c2)}
+.tile.slate{background:linear-gradient(180deg,#eef2f7,#f7f9fb)}
+.tile.green{background:linear-gradient(180deg,#9ef18a,#b9f7aa)}
+.tile.red{background:linear-gradient(180deg,#ffd8e3,#ffd1de)}
+html[data-theme="dark"] .tiles5.centercol .tile{color:#e6e9f5;background:#151826;border:1px solid #23263a;box-shadow:none}
+html[data-theme="dark"] .tile.blue{background:#132033}
+html[data-theme="dark"] .tile.purple{background:#1d1830}
+html[data-theme="dark"] .tile.teal{background:#0f1f1c}
+html[data-theme="dark"] .tile.amber{background:#2a2012}
+html[data-theme="dark"] .tile.slate{background:#141a26}
+html[data-theme="dark"] .tile.green{background:#103012}
+html[data-theme="dark"] .tile.red{background:#2a1220}
+
+.tilesBack{display:flex;align-items:center;gap:10px;margin:8px 0 10px}
+.tilesBack .ttl{font-weight:900}
+.backBtn{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:12px;border:1px solid rgba(0,0,0,.06);background:#f3f6ff;cursor:pointer;font-weight:800}
+html[data-theme="dark"] .backBtn{background:#1a2030;color:#e6e9f5;border:1px solid #23263a}
+.tilesView.hide{display:none}
+
+.goalMini{position:relative;display:grid;place-items:center;margin-bottom:8px}
+.goalMini .ring{width:80px;height:80px}
+.goalMini .ring .bg{fill:none;stroke:rgba(0,0,0,.1);stroke-width:10}
+.goalMini .ring .fg{fill:none;stroke:#00d9d0;stroke-width:10;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+.goalMini .goalTxt{position:absolute;display:grid;place-items:center;text-align:center}
+
+#home .settings-group{ display:none !important; } /* hide verbose block */
+
+
+/* === Flyout menus left/right for tiles === */
+.iconDashWrap{position:relative;display:flex;justify-content:center;gap:24px}
+.iconDashCol{display:flex;flex-direction:column;align-items:center}
+.flyout{position:absolute;top:0;min-width:260px;max-width:320px;padding:12px;border-radius:14px;
+  border:1px solid rgba(0,0,0,.06);background:linear-gradient(180deg,#fff,#f6f7ff);
+  box-shadow:0 12px 30px rgba(0,0,0,.15);display:none}
+.flyout.show{display:block}
+.flyout.left{right:calc(50% + 180px)} /* appears to the left of column */
+.flyout.right{left:calc(50% + 180px)} /* appears to the right of column */
+.flyout .ttl{font-weight:900;margin-bottom:8px}
+.flyBtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.flyBtns .btn{padding:10px;border-radius:12px;border:1px solid rgba(0,0,0,.06);background:#f3f6ff;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.flyBtns .btn .ico{width:20px;height:20px}
+html[data-theme="dark"] .flyout{background:#151826;border:1px solid #23263a;color:#e6e9f5;box-shadow:0 12px 26px rgba(0,0,0,.55)}
+html[data-theme="dark"] .flyBtns .btn{background:#1a2030;border:1px solid #23263a;color:#e6e9f5}
+@media (max-width: 920px){
+  .flyout.left,.flyout.right{position:fixed;left:50%!important;right:auto;transform:translateX(-50%);bottom:18px;top:auto}
+}
+
+
+/* === 3x2 Grid Centered Tiles === */
+.tiles5.centercol{
+  display:grid !important;
+  grid-template-columns:repeat(3,150px);
+  grid-auto-rows:150px;
+  justify-content:center;
+  gap:14px 18px;
+}
+.tiles5.centercol .tile{
+  width:150px;
+  height:150px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  border-radius:16px;
+  border:1px solid rgba(0,0,0,.06);
+  box-shadow:0 8px 20px rgba(0,0,0,.08);
+  background:linear-gradient(180deg,#fff,#f6f7ff);
+  cursor:pointer;
+  font-weight:800;
+}
+.tiles5.centercol .tile .ico{width:50px;height:50px;margin-bottom:8px}
+html[data-theme="dark"] .tiles5.centercol .tile{color:#e6e9f5;background:#151826;border:1px solid #23263a;box-shadow:none}
+
+
+/* === Emoji icon sizing from old main window === */
+.tiles5.centercol .tile .emo{font-size:34px;line-height:1}
+.tiles5.centercol .tile .emo + span{margin-top:6px}
+.flyBtns .emo.xs{font-size:18px;line-height:1;display:inline-block;margin-right:6px}
+
+
+/* === Profile Line above Tiles === */
+.profile-line{display:flex;justify-content:center;align-items:center;gap:10px;margin:4px 0 12px;font-weight:700}
+.profile-line .seg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.profile-line .ico{font-size:18px}
+.profile-line .dot{opacity:.6}
+html[data-theme="dark"] .profile-line{color:#e6e9f5}
+
+
+/* spacing tweak for profile line */
+.profile-line{margin-top:8px}
+
+
+/* === Centered Stats Line under card === */
+.stats-line{display:flex;justify-content:center;align-items:center;gap:14px;margin:16px auto 8px}
+.stats-line .chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;
+  background:rgba(0,0,0,.05);font-weight:800;border:1px solid rgba(0,0,0,.06)}
+.stats-line .chip .ico{font-size:16px;line-height:1}
+html[data-theme="dark"] .stats-line .chip{background:#151826;color:#e6e9f5;border:1px solid #23263a}
+
+
+/* === Remove rounded corners from tiles === */
+.tile, .icon-card, .icon-card button {
+    border-radius: 0 !important;
+}
+
+
+/* === Remove background and border from stats chips === */
+.stats-line .chip {
+    background: none !important;
+    border: none !important;
+}
+
+
+/* === Disable click behaviour on stats chips === */
+.stats-line, .stats-line .chip {
+    pointer-events: none !important;
+    cursor: default !important;
+}
+
+
+/* === Toggle area inside the main card only === */
+#iconDash { position: relative; }
+.hide { display: none !important; }
+
+.tiles-settings { padding: 10px 12px; }
+.tiles-settings .row.head { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+.tiles-settings .row.head .ttl { font-weight:900; }
+#btnBackTiles { display:inline-flex; align-items:center; gap:6px; padding:8px 10px; border-radius:12px; border:1px solid rgba(0,0,0,.06); background:#f3f6ff; font-weight:800; cursor:pointer; }
+html[data-theme="dark"] #btnBackTiles { background:#1a2030; color:#e6e9f5; border:1px solid #23263a; }
+
+.tiles-settings .rows { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+.tiles-settings .opt { display:flex; align-items:center; justify-content:center; gap:8px; padding:14px; border:1px solid rgba(0,0,0,.06); border-radius:12px; background:#f3f6ff; font-weight:900; cursor:pointer; }
+.tiles-settings .opt .emo { font-size:18px; }
+html[data-theme="dark"] .tiles-settings .opt { background:#1a2030; color:#e6e9f5; border:1px solid #23263a; }
+
+
+/* === OVERRIDES: Remove tiles (Kacheln) + icon backgrounds === */
+.tiles5.centercol{
+  display:flex !important;
+  flex-wrap:wrap !important;
+  justify-content:center !important;
+  gap:14px 18px !important;
+}
+/* Make the tile buttons look like plain icons (no box) */
+.tiles5.centercol .tile{
+  width:auto !important;
+  height:auto !important;
+  padding:6px 8px !important;
+  background:none !important;
+  border:none !important;
+  box-shadow:none !important;
+  border-radius:0 !important;
+}
+/* Remove any color variants that added gradients */
+.tile.blue, .tile.purple, .tile.teal, .tile.amber, .tile.slate, .tile.green, .tile.red{
+  background:none !important;
+}
+/* Icon sizing without a box */
+.tiles5.centercol .tile .ico{
+  width:auto !important;
+  height:auto !important;
+  font-size:32px !important;
+  margin:0 0 4px 0 !important;
+}
+.tiles5.centercol .tile .emo{
+  font-size:34px !important;
+  line-height:1 !important;
+  margin:0 0 4px 0 !important;
+}
+/* Label under icon stays */
+.tiles5.centercol .tile span{
+  margin-top:4px !important;
+  font-weight:800 !important;
+}
+/* Also remove subtle chip backgrounds below tiles (stats line) just in case */
+.stats-line .chip{
+  background:none !important;
+  border:none !important;
+  box-shadow:none !important;
+}
+
+/* === Mode Flyout (2 left + 2 right, icons only) === */
+.mode-fly{
+  position: fixed;
+  inset: 0;
+  pointer-events: none; /* container ignores clicks except children */
+  z-index: 60;
+}
+.mode-fly .group{
+  position: absolute;
+  display: grid;
+  gap: 8px;
+  pointer-events: auto; /* allow clicks on icons */
+  opacity: 0;
+  transform: translateY(6px) scale(.96);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.mode-fly.show .group{
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.mode-fly .iconBtn{
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  border: 1px solid rgba(0,0,0,.08);
+  background: rgba(255,255,255,.9);
+  box-shadow: 0 6px 16px rgba(0,0,0,.12);
+  font-size: 26px;
+  cursor: pointer;
+  user-select: none;
+}
+html[data-theme="dark"] .mode-fly .iconBtn{
+  background: #151826;
+  color: #e6e9f5;
+  border: 1px solid #23263a;
+  box-shadow: none;
+}
+/* checkmark overlay */
+.mode-fly .iconBtn.sel{
+  position: relative;
+  outline: 2px solid rgba(0,217,208,.45);
+}
+.mode-fly .iconBtn.sel::after{
+  content: '✓';
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #5b8cff, #ff2d55, #f77737);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 12px rgba(0,0,0,.2);
+}
+/* little arrow hints near groups (optional) */
+.mode-fly .hint{
+  position: absolute;
+  font-size: 13px;
+  color: var(--sub, #666);
+  opacity: .8;
+}
+/* disable text-selection during interaction */
+body.mode-fly-open{ user-select: none; }
+
+/* === Difficulty Flyout (2 left + 2 right, icons only) === */
+.diff-fly{
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 61;
+}
+.diff-fly .group{
+  position: absolute;
+  display: grid;
+  gap: 8px;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(6px) scale(.96);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.diff-fly.show .group{
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.diff-fly .iconBtn{
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  border: 1px solid rgba(0,0,0,.08);
+  background: rgba(255,255,255,.9);
+  box-shadow: 0 6px 16px rgba(0,0,0,.12);
+  font-size: 26px;
+  cursor: pointer;
+  user-select: none;
+}
+html[data-theme="dark"] .diff-fly .iconBtn{
+  background: #151826;
+  color: #e6e9f5;
+  border: 1px solid #23263a;
+  box-shadow: none;
+}
+.diff-fly .iconBtn.sel{
+  position: relative;
+  outline: 2px solid rgba(0,217,208,.45);
+}
+.diff-fly .iconBtn.sel::after{
+  content: '✓';
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #5b8cff, #ff2d55, #f77737);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 12px rgba(0,0,0,.2);
+}
+
+/* === Start Tile States === */
+#startTile[aria-disabled="true"]{
+  opacity:.55;
+  cursor:not-allowed;
+}
+#startTile.enabled{ opacity:1; cursor:pointer; }
+
+
+/* --- Patch: remove legacy flyout panels for mode/diff; use icon fly-ins instead --- */
+#flyMode, #flyDiff { display: none !important; }
+
+
+/* --- Patch: anchor bottom tabbar on mobile --- */
+.tabbar{ position: fixed !important; left:0; right:0; bottom:0; z-index: 50; width:100%; }
+body{ padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+@supports (padding: max(0px)){
+  body{ padding-bottom: max(68px, env(safe-area-inset-bottom)); }
+}
+
+
+/* --- Patch: tighter profile & streak spacing on small screens --- */
+.profile-line{ gap:6px !important; margin: 2px 0 8px !important; }
+.profile-line .seg{ gap:4px !important; }
+.profile-line .dot{ margin: 0 2px !important; }
+@media (max-width: 520px){
+  .card .hd{ justify-content:flex-start !important; gap:8px !important; }
+  .streak{ margin-left:8px !important; }
+}
+
+</style>
+<style>
+/* Keep interactive layers above background */
+#app, .app, #tilesStage, .tiles5, .tabbar { position: relative; z-index: 1; }
+</style>
+<style>
+/* === Icons-only: remove any panel/box visuals around the vertical icon stack === */
+#tilesStage, .tiles5, .tiles-container, .tilesPanel, .tilesWrap, .tilesBox {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#tilesStage::before, #tilesStage::after,
+.tiles5::before, .tiles5::after,
+.tiles-container::before, .tiles-container::after {
+  display: none !important;
+  content: none !important;
+}
+/* keep spacing compact but leave layout intact */
+#tilesStage { padding: 0.25rem 0 !important; }
+</style>
+<style>
+/* === Force-remove any panel around the icon stack (even nested wrappers) === */
+#tilesStage,
+#tilesStage *:is(.panel,.box,.wrap,.glass,.paper,.pill,.card,.tiles5,.tilesPanel,.tilesWrap,.tilesBox){
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  outline: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#tilesStage > * {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+#tilesStage::before, #tilesStage::after,
+#tilesStage *::before, #tilesStage *::after{
+  content: none !important;
+  display: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+/* Keep icon layout compact */
+#tilesStage{ padding: .25rem 0 !important; }
+</style>
+
+<!-- Google Fonts: Poppins + Nunito -->
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  /* Headlines / Buttons */
+  h1, h2, h3, .btn, .tabbar, .iconBtn {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  /* Fließtext / Fragen */
+  body, p, .question-text, .label, .stats {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  /* XP/Level Anzeigen stärker */
+  .stats {
+    font-weight: 600;
+  }
+</style>
+
+
+<style>
+/* === Background effects OFF (solid theme background) === */
+body::before{ display:none !important; content:none !important; }
+.bg, #bgfx{ display:none !important; }
+body{ background: var(--bg1) !important; background-image: none !important; }
+html[data-theme="dark"] body{ background: var(--bg1) !important; }
+</style>
+
+
+<style>
+/* Hide the 3rd icon tile in the main start menu (Papier/Dokument-Icon) */
+
+</style>
+
+
+<style>
+/* Hide only the 3rd tile in the START MENU, not globally */
+#tilesStage .tile:nth-of-type(3){
+  display: none !important;
+}
+</style>
+
+
+<style>
+/* === Prevent overlap between fixed tabbar and bottom buttons (all modes) === */
+:root {
+  --tabbar-h: 72px; /* visual height incl. padding */
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+/* Reserve space at the bottom for the tabbar everywhere */
+html, body, .app, main {
+  padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 12px) !important;
+}
+
+/* Ensure result/quiz sections have extra breathing room */
+#result, #quiz, #leaderboard {
+  padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 12px) !important;
+}
+
+/* Push cards and action rows above the tabbar */
+#result .card,
+#result .actions,
+#result button,
+#leaderboard .card,
+#quiz .card {
+  margin-bottom: calc(var(--tabbar-h) + 16px) !important;
+}
+
+/* Unify tabbar height if not already set */
+.tabbar {
+  height: var(--tabbar-h) !important;
+  bottom: 0;
+  left: 0; right: 0;
+  position: fixed;
+  z-index: 100;
+  padding-bottom: calc(8px + var(--safe-b)) !important;
+}
+
+/* Avoid layout shift when scrollbar appears */
+:root { scrollbar-gutter: stable both-edges; }
+</style>
+
+
+<style>
+/* Ensure Drag&Drop tokens display the Wikimedia SVG images */
+.draggable {
+  width: 96px !important;
+  height: 96px !important;
+  background: #fff !important;
+  border: 1px solid #ccc !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.draggable img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+</style>
+
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style id="font-override-quicksand-poppins">
+  :root {
+    --font-head: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    --font-body: 'Quicksand', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  }
+  html, body {
+    font-family: var(--font-body);
+  }
+  h1, h2, h3, h4, h5, h6,
+  .tile, .btn, button, .button,
+  .headline, .brand, .menu-title, .stat-value,
+  .tab, .tabbar, .badge, .chip, .cta {
+    font-family: var(--font-head);
+    font-weight: 600;
+  }
+  .tile span:not(.emo) {
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: 0.25px;
+  }
+</style>
+
+
+
+<style id="ui-mini-effects">
+  /* Answer select: tiny bounce */
+  .ans.sel{ animation: pop .22s ease; }
+  @keyframes pop{ from{ transform: scale(.97);} to{ transform: scale(1);} }
+
+  /* Icon subtle pulse on tiles */
+  .tile .emo{
+    display:inline-block;
+    animation: pulse 2.4s ease-in-out infinite;
+    transform-origin: 50% 60%;
+  }
+  @keyframes pulse{
+    0%{ transform: scale(1);   }
+    50%{transform: scale(1.08);}
+    100%{transform: scale(1);  }
+  }
+</style>
+
+
+<style id="ui-hover-effects">
+  /* Smooth hover effect for tiles */
+  .tile {
+    transition: transform .26s ease, box-shadow .26s ease, filter .26s ease;
+    will-change: transform;
+  }
+  .tile:hover {
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 10px 30px rgba(0,0,0,.22);
+  }
+  .tile:active {
+    transform: translateY(0) scale(0.98);
+    filter: brightness(.98);
+  }
+</style>
+
+
+
+
+
+
+<style id="animated-gradient-bg">
+  /* Light Mode Background */
+  body {
+    background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+    background-size: 400% 400%;
+    animation: gradient 15s ease infinite;
+    height: 100vh;
+  }
+
+  /* Dark Mode Background */
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: linear-gradient(-45deg, #141e30, #243b55, #0f2027, #2c5364);
+      background-size: 400% 400%;
+      animation: gradientDark 18s ease infinite;
+      height: 100vh;
+    }
+  }
+
+  @keyframes gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes gradientDark {
+    0% { background-position: 50% 0%; }
+    50% { background-position: 50% 100%; }
+    100% { background-position: 50% 0%; }
+  }
+
+#iconDash {
+  background: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+</style>
+
+
+<style id="mobile-ultra-tight">
+@media (max-width: 560px){
+  .profile-line{
+    margin: 0 0 2px !important;
+    gap: 2px !important;
+  }
+  .profile-line .seg{ gap: 2px !important; }
+  #iconDash{
+    padding: 2px 4px !important;
+    margin-bottom: 2px !important;
+  }
+  .tiles5.centercol{
+    gap: 4px 6px !important;
+  }
+  .tiles5.centercol .tile span{
+    margin-top: 1px !important;
+  }
+  .stats-line{
+    margin: 2px auto 2px !important;
+    gap: 4px !important;
+  }
+  .stats-line .chip{
+    padding: 3px 5px !important;
+  }
+}
+</style>
+
+
+<style id="tipline-style">
+.tip-line{
+  text-align:center;
+  margin: 6px 0 10px;
+  color: var(--sub);
+  font-size: 0.95rem;
+  min-height: 22px;
+}
+@media (max-width:560px){
+  .tip-line{ font-size: 0.9rem; }
+}
+</style>
+
+
+<style>
+@media (max-width: 600px){
+  #profileGate .card .input,
+  #profileGate .card .btn,
+  #profileGate .card .muted,
+  #profileGate .card .input + .input {
+    margin-top: 4px !important;
+    margin-bottom: 4px !important;
+  }
+  #profileGate .card{
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+}
+</style>
+
+
+<style id="main-mobile-tight">
+@media (max-width: 560px){
+  main{ padding:6px !important; }
+  .card{ padding:8px !important; margin-bottom:8px !important; }
+  .card .hd{ margin-bottom:4px !important; padding:4px 6px !important; }
+  .card .hd h2{ font-size:1rem !important; }
+  .card .bd{ gap:6px !important; }
+  .answers{ gap:6px !important; }
+  .ans{ padding:10px !important; font-size:0.95rem !important; }
+  .row{ gap:6px !important; margin-bottom:6px !important; }
+  .stats-line{ margin:4px auto !important; gap:6px !important; }
+  .tabbar{ padding:4px 6px calc(4px + var(--safe-b)) !important; }
+}
+</style>
+
+</head>
+
+<!-- SVG ICONS (tiles) -->
+<svg width="0" height="0" style="position:absolute;left:-9999px;visibility:hidden" aria-hidden="true" focusable="false">
+  <symbol id="t-mode" viewBox="0 0 24 24"><path d="M4 6h16v2H4V6Zm0 5h16v2H4v-2Zm0 5h10v2H4v-2Z"/></symbol>
+  <symbol id="t-diff" viewBox="0 0 24 24"><path d="M12 2 2 22h20L12 2Zm0 6 5.5 11h-11L12 8Z"/></symbol>
+  <symbol id="t-rules" viewBox="0 0 24 24"><path d="M6 4h10a4 4 0 0 1 4 4v12H10a4 4 0 0 1-4-4V4Z"/></symbol>
+  <symbol id="t-mission" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 5v5l4 2"/></symbol>
+  <symbol id="t-lex" viewBox="0 0 24 24"><path d="M4 5h16v3H4V5Zm0 6h16v3H4v-3Zm0 6h16v3H4v-3Z"/></symbol>
+  <symbol id="t-classic" viewBox="0 0 24 24"><path d="M4 5h16v2H4V5Zm0 6h16v2H4v-2Zm0 6h10v2H4v-2Z"/></symbol>
+  <symbol id="t-image" viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 0 0-2-2H5C3.9 3 3 3.9 3 5v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2Zm-11-5 3 4h-8l5-7 3 4 4-6 5 7v2H5v-2l5-7Z"/></symbol>
+  <symbol id="t-drag" viewBox="0 0 24 24"><path d="M14 6a2 2 0 1 0-4 0H6v4a2 2 0 1 0 0 4v4h4a2 2 0 1 0 4 0h4v-4a2 2 0 1 0 0-4V6h-4Z"/></symbol>
+  <symbol id="t-speed" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V3Zm1 2v7l5 3"/></symbol>
+  <symbol id="t-back" viewBox="0 0 24 24"><path d="M15 18 9 12l6-6" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+  <symbol id="t-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7-11-7z"/></symbol>
+</svg>
+
+<body>
+<!-- Difficulty Flyout container -->
+<div id="diffFly" class="diff-fly" style="display:none">
+  <div class="group" id="dfLeft">
+    <button class="iconBtn" data-diff="easy" aria-label="Leicht">🙂</button>
+<script>
+// Lightweight profile gate without Lizenz
+(function(){
+  var name = document.getElementById('pgName');
+  var email = document.getElementById('pgEmail');
+  var btn = document.getElementById('pgContinue');
+  var gate = document.getElementById('profileGate') || document.getElementById('profile');
+  var app = document.getElementById('appWrap');
+  function validEmail(v){ return !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+  function validateSimple(){
+    var hasName = !!(name && name.value.trim().length >= 2);
+    var emailOk = validEmail(email ? email.value.trim() : '');
+    if(btn) btn.disabled = !(hasName && emailOk);
+  }
+  name && name.addEventListener('input', validateSimple, {passive:true});
+  email && email.addEventListener('input', validateSimple, {passive:true});
+  validateSimple();
+  if(btn){
+    btn.addEventListener('click', function(e){
+      try{
+        var st = JSON.parse(localStorage.getItem('fschule_profile')||'{}');
+        st.name = (name && name.value || '').trim();
+        st.email = (email && email.value || '').trim();
+        st.active = true;
+        localStorage.setItem('fschule_profile', JSON.stringify(st));
+      }catch(err){}
+      if(gate) gate.classList.add('hide');
+      if(app) app.classList.remove('hide');
+      try{ if(navigator.vibrate) navigator.vibrate(10); }catch(_){}
+    }, {passive:false});
+  }
+})();
+</script>
+
+    <button class="iconBtn" data-diff="medium" aria-label="Mittel">😐</button>
+  </div>
+  <div class="group" id="dfRight">
+    <button class="iconBtn" data-diff="hard" aria-label="Schwer">😠</button>
+    </div>
+</div>
+
+<!-- Mode Flyout container (created hidden; populated/positioned by JS) -->
+<div id="modeFly" class="mode-fly" style="display:none">
+  <div class="group" id="mfLeft">
+    <button class="iconBtn" data-mode="classic" aria-label="Klassisch">📝</button>
+    <button class="iconBtn" data-mode="drag" aria-label="Drag & Drop">🧩</button>
+  </div>
+  <div class="group" id="mfRight">
+    <button class="iconBtn" data-mode="image" aria-label="Bild">📷</button>
+    <button class="iconBtn" data-mode="blitz" aria-label="Blitzrunde">⚡</button>
+  </div>
+</div>
+
+<div id="gate" class="gateWrap"><button id="gateBtn" class="gateDot" aria-label="App starten">🎓</button></div>
+
+<div id="profileGate" class="hide">
+  <div class="gateWrap">
+    <article class="card narrow" style="max-width: 520px; width: 92%; padding:18px">
+      <div class="hd"><h2>👋 Willkommen!</h2><div class="desc">Bitte fülle kurz deine Angaben aus.</div></div>
+      <div class="bd" style="display:grid; gap:10px">
+        <input class="input" id="pgName" placeholder="Dein Name oder Kürzel (Pflicht)" maxlength="24" />
+        <input class="input" id="pgSchool" placeholder="Fahrschule (optional)" maxlength="40" />
+        <input class="input" id="pgCity" placeholder="Stadt in Deutschland (optional)" maxlength="40" />
+        
+    <input class="input" id="pgEmail" placeholder="E‑Mail (optional)" maxlength="80" inputmode="email" />
+<button class="btn primary" id="pgContinue" type="button">Weiter</button>
+        <div class="muted" style="font-size:12px">Deine Angaben werden nur lokal auf diesem Gerät gespeichert.</div>
+      </div>
+    </article>
+  </div>
+</div>
+
+<div id="appWrap" class="hide">
+
+  <!-- Static Comic/Gamified SVG Background (full-screen) -->
+  <div class="bg" aria-hidden="true"></div>
+
+
+<div class="app">
+    <main>
+      <!-- HOME -->
+      <section id="home" class="stack homeCenter">
+<!-- === ICON DASHBOARD (less text, more icons) === -->
+
+<div id="profileLine" class="profile-line" aria-live="polite" style="display:none">
+  <span class="seg"><span class="ico">👤</span><span id="plName"></span></span>
+  <span class="dot">•</span>
+  <span class="seg"><span class="ico">🏫</span><span id="plSchool"></span></span>
+  <span class="dot">•</span>
+  <span class="seg"><span class="ico">📍</span><span id="plCity"></span></span>
+</div>
+
+<section id="iconDash" class="iconDashWrap" style="padding:14px; margin-bottom:14px">
+  <div id="tilesStage"><div class="tiles5 centercol">
+    <button class="tile blue" ><span class="emo">🎲</span><span>Spielmodus</span></button>
+    <button class="tile purple" ><span class="emo">🎚️</span><span>Schwierigkeit</span></button>
+    <button class="tile teal" ><span class="emo">📜</span></button>
+    <button class="tile slate" ><span class="emo">📖</span><span>Lexikon</span></button>
+    <button id="startTile" class="tile green" aria-disabled="true"><span class="emo">🕹️</span><span>Start</span></button>
+  </div>
+  <div id="flyMode" class="flyout left" role="dialog" aria-hidden="true">
+    <div class="ttl">Modus wählen</div>
+    <div class="flyBtns">
+      <button class="btn" ><span class="emo xs">📝</span> Klassisch</button>
+      <button class="btn" ><span class="emo xs">📷</span> Bild</button>
+      <button class="btn" ><span class="emo xs">🧩</span> Drag & Drop</button>
+      <button class="btn" ><span class="emo xs">⚡</span> Blitzrunde</button>
+    </div>
+  </div>
+  <div id="flyDiff" class="flyout right" role="dialog" aria-hidden="true">
+    <div class="ttl">Schwierigkeit</div>
+    <div class="flyBtns">
+      <button class="btn" >Leicht</button>
+      <button class="btn" >Mittel</button>
+      <button class="btn" >Schwer</button>
+      <button class="btn" >Extrem</button>
+    </div>
+  </div>
+  <div id="flyRules" class="flyout left" role="dialog" aria-hidden="true" style="top:180px">
+    <div class="ttl">Regeln & Lexikon</div>
+    <div class="flyBtns">
+      <button class="btn" ><span class="emo xs">🤝</span> Fair‑Play</button>
+      <button class="btn" ><span class="emo xs">📖</span> Lexikon</button>
+    </div>
+  </div>
+  <div id="flyMission" class="flyout right" role="dialog" aria-hidden="true" style="top:180px">
+    <div class="ttl">Mission</div>
+    <div class="flyBtns" style="grid-template-columns:1fr">
+      <div class="btn" style="cursor:default">
+        <div class="goalMini">
+          <svg viewBox="0 0 64 64" class="ring">
+            <circle cx="32" cy="32" r="24" class="bg"/>
+            <circle id="goalArcMini" cx="32" cy="32" r="24" class="fg" stroke-dasharray="151" stroke-dashoffset="151"/>
+          </svg>
+          <div class="goalTxt"><b id="goalTxtMini">0/1</b><small id="goalTitleMini">Tagesziel</small></div>
+        </div>
+      </div>
+      <button class="btn" ><span class="emo xs">🕹️</span> Jetzt starten</button>
+    </div>
+  </div>
+
+  
+  <div id="modeSettings" class="tiles-settings hide" aria-hidden="true">
+    <div class="row head">
+      <button id="btnBackTiles" class="backBtn" type="button">◀︎ Zurück</button>
+      <div class="ttl">Modus wählen</div>
+    </div>
+    <div class="rows">
+      <button class="opt" data-mode="classic"><span class="emo">📝</span>Klassisch</button>
+      <button class="opt" data-mode="img"><span class="emo">🖼️</span>Bild</button>
+      <button class="opt" data-mode="drag"><span class="emo">🧩</span>Drag & Drop</button>
+      <button class="opt" data-mode="speed"><span class="emo">⏱️</span>Blitzrunde</button>
+    </div>
+  </div>
+
+  <!-- Drilldown views -->
+  <div id="tilesViews">
+    <div class="tilesView hide" data-view="mode">
+      <div class="tilesBack"><button class="backBtn" ><svg class="ico"><use href="#t-back"/></svg> Zurück</button><div class="ttl">Modus</div></div>
+      <div class="tiles5 centercol">
+        <button class="tile blue" ><svg class="ico"><use href="#t-classic"/></svg></button>
+        <button class="tile teal" ><svg class="ico"><use href="#t-image"/></svg></button>
+        <button class="tile purple" ><svg class="ico"><use href="#t-drag"/></svg></button>
+        <button class="tile amber" ><svg class="ico"><use href="#t-speed"/></svg></button>
+      </div>
+    </div>
+
+    <div class="tilesView hide" data-view="diff">
+      <div class="tilesBack"><button class="backBtn" ><svg class="ico"><use href="#t-back"/></svg> Zurück</button><div class="ttl">Schwierigkeit</div></div>
+      <div class="tiles5 centercol">
+        <button class="tile teal" ><span>Leicht</span></button>
+        <button class="tile blue" ><span>Mittel</span></button>
+        <button class="tile red" ><span>Schwer</span></button>
+      </div>
+    </div>
+
+    <div class="tilesView hide" data-view="rules">
+      <div class="tilesBack"><button class="backBtn" ><svg class="ico"><use href="#t-back"/></svg> Zurück</button><div class="ttl">Regeln</div></div>
+      <div class="tiles5 centercol">
+        <button class="tile teal" ><svg class="ico"><use href="#t-rules"/></svg></button>
+      </div>
+    </div>
+
+    <div class="tilesView hide" data-view="missions">
+      <div class="tilesBack"><button class="backBtn" ><svg class="ico"><use href="#t-back"/></svg> Zurück</button><div class="ttl">Missionen</div></div>
+      <div class="tiles5 centercol">
+        <div class="tile amber" tabindex="-1">
+          <div class="goalMini">
+            <svg viewBox="0 0 64 64" class="ring">
+              <circle cx="32" cy="32" r="24" class="bg"/>
+              <circle id="goalArcMini" cx="32" cy="32" r="24" class="fg" stroke-dasharray="151" stroke-dashoffset="151"/>
+            </svg>
+            <div class="goalTxt"><b id="goalTxtMini">0/1</b><small id="goalTitleMini">Tagesziel</small></div>
+          </div>
+          <span id="goalDescMini">Wird geladen …</span>
+        </div>
+        <button class="tile green" ><span class="emo">🕹️</span></button>
+      </div>
+    </div>
+
+    <div class="tilesView hide" data-view="lex">
+      <div class="tilesBack"><button class="backBtn" ><svg class="ico"><use href="#t-back"/></svg> Zurück</button><div class="ttl">Lexikon</div></div>
+      <div class="tiles5 centercol">
+        <button class="tile slate" ><svg class="ico"><use href="#t-lex"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- STREAK • XP • LEVEL (centered) -->
+<div id="statsLine" class="stats-line" aria-live="polite">
+  <span class="chip"><span class="ico">🔥</span><span id="stStreak">0</span></span>
+  <span class="chip"><span class="ico">⭐</span><span id="stXP">0 XP</span></span>
+  <span class="chip"><span class="ico">🏆</span><span id="stLevel">Lv 1</span></span>
+</div>
+
+
+
+
+        <div class="settings-group"><!-- Hidden old settings below by CSS --><div class="settings-hd"><h2>⚙️ Spieleinstellungen</h2><p class="sub">Wähle Modus & prüfe Fair‑Play/Cooldown</p></div><article class="card">
+
+          <div class="hd"><h2>🎲 Spielmodus</h2><div class="desc">Wähle Modus & Schwierigkeit und starte!</div></div>
+          <div class="bd">
+            <div class="mode-card">
+<div class="step-hd"><span class="step-num">1</span><strong>Modus wählen</strong><span class="step-sub">(Klassisch, Bild, Drag & Drop)</span></div>
+<div class="modes" id="modeChips">
+              <button class="chip sel" data-mode="classic" type="button">📝 Klassisch</button>
+              <button class="chip" data-mode="image" type="button">📷</button>
+              <button class="chip" data-mode="drag" type="button">🧩 Drag & Drop</button>
+              
+            </div>
+            <div class="step-hd" id="diffStepHd"><span class="step-num">2</span><strong>Schwierigkeit wählen</strong><span class="step-sub">(Leicht, Mittel, Schwer)</span></div>
+<div class="diffs" id="diffChips" style="margin-top:8px">
+              <button class="chip sel" data-diff="easy">🐢 Leicht</button>
+              <button class="chip" data-diff="medium">🚗 Mittel</button>
+              <button class="chip" data-diff="hard">🏎️ Schwer</button>
+            </div>
+            <div class="step-hd" id="rulesStepHd"><span class="step-num">3</span><strong>Regeln prüfen</strong><span class="step-sub">(dann starten)</span></div>
+<div class="rules" id="rulesBox">
+              <div class="rulesCard">
+                <div class="rulesRow">
+                  <span id="rulesIcon">📝</span>
+                  <strong id="rulesTitle">Klassisch – Regeln</strong>
+                  <span class="pill" id="rulesMode">📝 Klassisch</span>
+                  <span class="pill" id="rulesDiff">⭐ Leicht</span>
+                </div>
+                <div id="rulesBody" class="muted" style="margin-top:6px">• 10 Fragen, Multiple Choice.<br>• Zeitlimit: 3:00 insgesamt.<br>• Punkte: +1 pro richtiger Antwort.<br>• Navigation: Weiter/Zurück, am Ende Auswertung.</div>
+              </div>
+            </div>
+            <div id="startRow" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn primary" id="startBtn" type="button">🕹️ Starten</button>
+              <span class="badge">💡 Tipp: Im Kreisverkehr hat der Verkehr <em>im</em> Kreis Vorrang.</span>
+            </div>
+          </div>
+        </article>
+        
+<article class="card">
+          <div class="hd" style="justify-content:space-between;display:flex;align-items:center;gap:10px;"><div><h2>📅 Fair‑Play & Cooldown</h2><div class="desc">Ein Leaderboard‑Eintrag alle 1 Stunde.</div></div><span id="streakBadge" class="streak">🔥 Streak: <b id="streakVal">0</b></span>
+          <span id="userBadge" class="streak" style="margin-left:6px">👤 —</span></div>
+          <div class="bd"><div class="goalwrap"><div class="goal" aria-hidden="true"><svg width="54" height="54"><circle cx="27" cy="27" r="24" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="6"/><circle id="goalArc" cx="27" cy="27" r="24" fill="none" stroke="url(#gline)" stroke-width="6" stroke-linecap="round" stroke-dasharray="151" stroke-dashoffset="151"/></svg><svg width="0" height="0"><defs><linearGradient id="gline" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--accent-ig2)"/><stop offset="50%" stop-color="var(--accent-ig3)"/><stop offset="100%" stop-color="var(--accent-ig1)"/></linearGradient></defs></svg><div class="txt" id="goalTxt">0/3</div></div><div><div class="sub" id="goalTitle">Tagesziel</div><div class="muted" id="goalDesc">Wird geladen …</div><div id="cooldownText" class="muted" style="margin-top:4px">Wird geladen …</div></div></div></div>
+        </article></div>
+      </section>
+
+      <!-- QUIZ -->
+      <section id="quiz" class="hide narrow">
+        <div class="row" style="margin-bottom:10px">
+          <div class="muted">Modus: <span id="modeLabel" class="badge">📝 Klassisch</span> • Frage <span id="qNum">1</span>/<span id="qTotal">10</span> • <span id="diffLabel" class="badge">⭐ Leicht</span></div>
+          <div class="muted" style="display:flex;align-items:center;gap:8px">
+            <span class="bubble" id="countBubble">⏳ <span id="countdown">--:--</span></span>
+            <span class="muted">⏱ <span id="elapsed">0s</span></span>
+          </div>
+        </div>
+        <div class="progress"><i id="progBar" style="width:0%"></i></div>
+
+        <article class="card" style="margin-top:12px">
+          <div class="bd">
+            <div class="imgWrap hide" id="imgWrap"><div class="imgCard" id="imgCard">🚦</div></div>
+            <div class="dragStage hide" id="dragStage"><div class="dropzone center" id="dropzone">Hier ablegen</div></div>
+            <h3 id="qText" class="q-text">Frage …</h3>
+            <div id="answers" class="answers"></div>
+            <div class="row quiz-nav" style="margin-top:12px; gap:10px">
+              <button id="prev" class="btn secondary" type="button">⬅️ Zurück</button>
+              <button id="next" class="btn primary" type="button">➡️ Weiter</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- RESULT -->
+      <section id="result" class="hide narrow">
+        <article class="card">
+          <div class="hd"><h2>🏁 Ergebnis</h2><div class="desc">Auswertung & Ranglisten‑Eintrag</div></div>
+          <div class="bd">
+            <div class="row">
+              <div>Score: <strong><span id="score"></span></strong> ⭐</div>
+              <div class="muted">Zeit: <span id="timeSpent" class="mono"></span></div>
+            </div>
+            <div class="progress" style="margin:10px 0 14px"><i id="scoreBar" style="width:0%"></i></div>
+            <div class="row" style="gap:8px; align-items:center">
+              <input class="input" id="name" placeholder="Dein Name oder Kürzel" maxlength="24" />
+<input class="input" id="school" placeholder="Fahrschule (optional)" maxlength="40" />
+<input class="input" id="city" placeholder="Stadt in Deutschland (optional)" maxlength="40" />
+              <button class="btn primary" id="submitLB" type="button">🏆 Eintragen</button>
+            </div>
+            <div id="lbHint" class="muted" style="margin-top:8px"></div>
+            <div class="achv" id="achievements"></div>
+            <div id="explanations" style="margin:10px 0 14px"></div>
+            <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary share" id="sharePng" type="button">📤 Als Bild speichern</button>
+              <button class="btn secondary" id="again" type="button">🔁 Nochmal</button>
+              <button class="btn primary" id="seeLB" type="button">🏆 Rangliste</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- LEADERBOARD -->
+      <section id="leaderboard" class="hide narrow">
+        <article class="card">
+          <div class="hd"><h2>🏆 Rangliste (lokal)</h2><div class="desc">Top‑Scores auf <em>diesem Gerät</em>. Für globales Ranking bräuchte man einen Server.</div></div>
+          <div class="bd">
+            <ol id="lbList" class="lb" style="list-style:none;padding:0;margin:0;display:grid;gap:10px"></ol>
+            <div class="row" style="margin-top:12px">
+              <span id="lbCount" class="muted"></span>
+              <button class="btn secondary" id="backHome" type="button">⬅️ Zurück</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <nav class="tabbar" role="navigation" aria-label="Unternavigation">
+      <button class="tab sel" data-view="home" id="tabHome" type="button"><span class="ico">🏠</span><span>Home</span></button>
+      <button class="tab" data-view="leaderboard" id="tabLB" type="button"><span class="ico">🏆</span><span>Rangliste</span></button>
+      <button class="tab toggle" id="tabTheme" type="button" title="Light/Dark">
+        <span class="ico" id="themeIcon">🌞</span><span id="themeText">Light</span>
+      </button>
+    </nav>
+    <div id="skeleton" class="skeleton hide" aria-hidden="true"></div>
+  </div>
+
+  <footer class="narrow" style="text-align:center; color:var(--sub); padding:20px 12px">© <span id="year"></span> Fahrschule • Mobile‑First • Glassy</footer>
+
+  </div><!-- /appWrap -->
+
+
+  <script>
+  // ===== Helpers: Click-only =====
+  const onClick = (node, handler) => { if(node) node.addEventListener('click', handler); };
+  const onClickDelegate = (rootEl, selector, handler) => {
+    if(!rootEl) return;
+    rootEl.addEventListener('click', (e)=>{
+      const t = e.target.closest(selector);
+      if(t && rootEl.contains(t)) handler(t, e);
+    }, {passive:false});
+  };
+
+  // ===== Theme (FIXED) =====
+  const LS_THEME = 'fs_theme_mobile_bottom_tabs';
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('tabTheme');
+  const themeIcon = document.getElementById('themeIcon');
+  const themeText = document.getElementById('themeText');
+  function applyTheme(mode){
+    root.setAttribute('data-theme', mode);
+    if(themeIcon) themeIcon.textContent = (mode==='dark'?'🌙':'🌞');
+    if(themeText) themeText.textContent = (mode==='dark'?'Dark':'Light');
+  }
+  function getSavedTheme(){
+    try{ return localStorage.getItem(LS_THEME); }catch(e){ return null; }
+  }
+  function saveTheme(mode){
+    try{ localStorage.setItem(LS_THEME, mode); }catch(e){}
+  }
+  // Initial theme
+  (function initTheme(){
+    const saved = getSavedTheme();
+    if(saved){ applyTheme(saved); }
+    else {
+      // fallback: prefers-color-scheme
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark?'dark':'light');
+      saveTheme(prefersDark?'dark':'light');
+    }
+  })();
+  // Toggle on click
+  onClick(themeBtn, ()=>{
+    const current = root.getAttribute('data-theme') || 'light';
+    const next = current==='dark' ? 'light' : 'dark';
+    applyTheme(next); saveTheme(next);
+  });
+
+  
+  // ==== Confetti (no libs) ====
+  function launchConfetti(durationMs=2000, count=120){
+    const colors = ['#ae32ff','#ff2d55','#f77737','#22c9a3','#5b8cff','#ffd166'];
+    const wrap = document.createElement('div'); wrap.className='confetti'; document.body.appendChild(wrap);
+    const W = window.innerWidth, H = window.innerHeight;
+    for(let i=0;i<count;i++){
+      const p = document.createElement('i');
+      const c = colors[i % colors.length];
+      p.style.background = c;
+      const x = Math.random()*W; const y = -20 - Math.random()*80;
+      p.style.left = x+'px'; p.style.top = y+'px';
+      const rot = Math.random()*360;
+      const dx = (Math.random()*2-1)*60; const dy = H + Math.random()*200;
+      const time = 1200 + Math.random()*1800;
+      p.animate([
+        { transform:`translate(0,0) rotate(${rot}deg)`, opacity:1 },
+        { transform:`translate(${dx}px, ${dy}px) rotate(${rot+720}deg)`, opacity:0.9 }
+      ], { duration: time, easing:'cubic-bezier(.22,.61,.36,1)', fill:'forwards' });
+      wrap.appendChild(p);
+    }
+    setTimeout(()=> wrap.remove(), durationMs+500);
+    try{ if(navigator.vibrate) navigator.vibrate(10); }catch{}
+  }
+
+
+  // ==== Haptics (no sound) ====
+  function haptic(ms=10){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch{} }
+
+  // ==== Daily goal ring (Daily Rotating Goals) ====
+const LS_DAILY_GOAL = 'fs_daily_goal_v2';
+
+const DAILY_GOALS = [
+  { id:0, type:'rounds',  title:'Spiele 3 Runden',        desc:'Starte und beende 3 Runden heute', target:3 },
+  { id:1, type:'pct80',   title:'80% Trefferquote',       desc:'Erziele ≥ 80% in einer Runde',     target:1 },
+  { id:2, type:'speed60', title:'Speedrun < 60s',         desc:'Beende eine Runde in unter 60s',   target:1 },
+  { id:3, type:'perfect', title:'Perfekte Runde',         desc:'Erziele 100% in einer Runde',      target:1 },
+  { id:4, type:'modes2',  title:'2 Modi ausprobieren',    desc:'Spiele 2 verschiedene Modi',       target:2 }
+];
+
+function todayKey(){ return new Date().toDateString(); }
+function loadDG(){
+  try{ return JSON.parse(localStorage.getItem(LS_DAILY_GOAL) || '{"date":"","goalId":-1,"progress":0,"target":0,"modes":[]}'); }
+  catch(e){ return {date:"",goalId:-1,progress:0,target:0,modes:[]}; }
+}
+function saveDG(o){ try{ localStorage.setItem(LS_DAILY_GOAL, JSON.stringify(o)); }catch(e){} }
+
+function pickGoalIdForToday(){
+  // stabile tägliche Rotation: Tag-Index aus UTC-Tagen mod Anzahl Ziele
+  const dayIndex = Math.floor(Date.now()/86400000); // 24h-Slots
+  return dayIndex % DAILY_GOALS.length;
+}
+
+function ensureDailyGoal(){
+  let g = loadDG();
+  const t = todayKey();
+  if(g.date !== t){
+    const id = pickGoalIdForToday();
+    const def = DAILY_GOALS[id];
+    g = { date:t, goalId:id, progress:0, target:def.target, modes:[] };
+    saveDG(g);
+  }
+  return g;
+}
+
+function renderDG(){
+  const g = ensureDailyGoal();
+  const def = DAILY_GOALS[g.goalId] || {title:'Tagesziel', desc:'—', target:1};
+  const arc = document.getElementById('goalArc');
+  const txt = document.getElementById('goalTxt');
+  const titleEl = document.getElementById('goalTitle');
+  const descEl  = document.getElementById('goalDesc');
+  const totalLen = 151;
+  const frac = Math.max(0, Math.min(1, (g.progress||0) / (g.target||1)));
+  const off  = totalLen * (1 - frac);
+  if(arc){ arc.style.strokeDashoffset = String(off); }
+  if(txt){ txt.textContent = (g.progress||0) + '/' + (g.target||1); }
+  if(titleEl){ titleEl.textContent = 'Tagesziel'; }
+  if(descEl){ descEl.textContent = def.title + ' — ' + def.desc; }
+}
+
+function updateDGOnStart(){
+  let g = ensureDailyGoal();
+  const def = DAILY_GOALS[g.goalId];
+  if(!def){ return; }
+  if(def.type === 'rounds'){
+    g.progress = Math.min(g.target, (g.progress||0) + 1);
+  }
+  if(def.type === 'modes2'){
+    const set = new Set(g.modes || []);
+    set.add(mode);
+    g.modes = Array.from(set);
+    g.progress = Math.min(g.target, g.modes.length);
+  }
+  saveDG(g); renderDG();
+}
+
+function updateDGOnSubmit({score,total,elapsedMs}){
+  let g = ensureDailyGoal();
+  const def = DAILY_GOALS[g.goalId];
+  if(!def){ return; }
+  if(def.type === 'pct80' && total>0){
+    const pct = score/total;
+    if(pct >= 0.8) g.progress = g.target;
+  } else if(def.type === 'perfect' && total>0){
+    if(score === total) g.progress = g.target;
+  } else if(def.type === 'speed60'){
+    if(elapsedMs <= 60000) g.progress = g.target;
+  }
+  saveDG(g); renderDG();
+}
+
+renderDG();
+
+// Hook in start() to update DG and haptics
+const _startOrig = start;
+start = function(){ updateDGOnStart(); haptic(8); _startOrig(); };
+
+
+  // ==== Answer reveal on click (classic/image only) ====
+  const _renderClassic = renderClassic;
+  renderClassic = function(q){
+    _renderClassic(q);
+    [...document.getElementById('answers').children].forEach((btn,i)=>{
+      btn.addEventListener('click', ()=>{
+        if(i===q.a){ btn.classList.add('ok'); haptic(12); } else { btn.classList.add('bad'); haptic(6); }
+        setTimeout(()=>{ btn.classList.remove('ok','bad'); }, 650);
+      }, {passive:false});
+    });
+  };
+  const _renderImage = renderImage;
+  renderImage = function(q){
+    _renderImage(q);
+    [...document.getElementById('answers').children].forEach((btn,i)=>{
+      btn.addEventListener('click', ()=>{
+        if(i===q.a){ btn.classList.add('ok'); haptic(12); } else { btn.classList.add('bad'); haptic(6); }
+        setTimeout(()=>{ btn.classList.remove('ok','bad'); }, 650);
+      }, {passive:false});
+    });
+  };
+
+  // ==== Achievements ====
+  function collectAchievements({mode, score, total, elapsedMs, streak}){
+    const list=[];
+    if(total>0 && score===total) list.push('🧠 100%');
+    if(elapsedMs && total && elapsedMs < (DIFFS[diff].ms * 0.35)) list.push('⏱️ Schnellstarter');
+    if(mode==='drag' && score===total) list.push('🧩 Drag‑Pro');
+    
+    if((streak||0)>=3) list.push('🔥 3‑Tage‑Streak');
+    return list;
+  }
+  function renderAchievements(arr){
+    const box = document.getElementById('achievements');
+    if(!box) return;
+    if(!arr || !arr.length){ box.innerHTML=''; return; }
+    box.innerHTML = arr.map(a=>`<span class="badge ach">${a}</span>`).join('');
+  }
+
+  // ==== Sharecard (Canvas PNG) ====
+  function shareCardPNG({mode, score, total, elapsedMs, streak}){
+    const w=1200, h=630, pad=60;
+    const c=document.createElement('canvas'); c.width=w; c.height=h; const ctx=c.getContext('2d');
+    // bg gradient
+    const g=ctx.createLinearGradient(0,0,w,h);
+    g.addColorStop(0,'#1e1b4b'); g.addColorStop(.5,'#4338ca'); g.addColorStop(1,'#22c9a3');
+    if(document.documentElement.getAttribute('data-theme')==='light'){ g.addColorStop(0,'#5b8cff'); g.addColorStop(1,'#22c9a3'); }
+    ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+    // card
+    ctx.fillStyle='rgba(255,255,255,0.85)';
+    if(document.documentElement.getAttribute('data-theme')==='dark') ctx.fillStyle='rgba(12,14,20,0.85)';
+    const r=24; ctx.beginPath(); ctx.moveTo(pad+r,pad); ctx.arcTo(w-pad,pad,w-pad,pad+r,r); ctx.arcTo(w-pad,h-pad,w-pad-r,h-pad,r); ctx.arcTo(pad,h-pad,pad,h-pad-r,r); ctx.arcTo(pad,pad,pad+r,pad,r); ctx.closePath(); ctx.fill();
+    // text
+    ctx.fillStyle = document.documentElement.getAttribute('data-theme')==='dark' ? '#e9eef9' : '#0b1220';
+    ctx.font='bold 56px system-ui, -apple-system, Segoe UI, Roboto'; ctx.fillText('Fahrschule Quiz', pad*1.3, pad*1.8);
+    ctx.font='28px system-ui, -apple-system, Segoe UI, Roboto'; ctx.fillText(`Modus: ${MODES[mode].label}`, pad*1.3, pad*1.8+48);
+    ctx.font='bold 120px system-ui, -apple-system, Segoe UI, Roboto'; const scoreText = total? `${score} / ${total}` : `${score}`; ctx.fillText(scoreText, pad*1.3, pad*1.8+160);
+    ctx.font='28px system-ui, -apple-system, Segoe UI, Roboto'; ctx.fillText(`Zeit: ${(function(ms){ const s=Math.max(0, Math.floor(ms/1000)); const m=Math.floor(s/60); const r=s%60; const h=Math.floor(m/60); const mm=(m%60).toString().padStart(2,'0'); const rr=r.toString().padStart(2,'0'); return (h? h+':':'')+mm+':'+rr; })(elapsedMs)}`, pad*1.3, pad*1.8+200);
+    ctx.fillText(`Streak: ${ (function(){ try{ return JSON.parse(localStorage.getItem('fs_streak_v1')||'{}').count||0 }catch(e){ return 0 } })() }`, pad*1.3, pad*1.8+234);
+    // save
+    const a=document.createElement('a'); a.download='fahrschule-quiz-score.png'; a.href=c.toDataURL('image/png'); a.click();
+  }
+  document.getElementById('sharePng')?.addEventListener('click', ()=>{
+    const raw=localStorage.getItem(LS.lastResult); let score=0,total=0; if(raw){ try{ const lr=JSON.parse(raw); score=lr.score; }catch{} }
+    if(mode==='classic'){ total=QUESTIONS_CLASSIC.length } else if(mode==='image'){ total=QUESTIONS_IMAGE.length } else if(mode==='drag'){ total=QUESTIONS_DRAG.length } else { total=0 }
+    shareCardPNG({mode, score, total, elapsedMs});
+  }, {passive:false});
+
+  // ==== Seasonal skin (auto by month) ====
+  (function(){
+    const m = new Date().getMonth()+1;
+    let season = 'spring';
+    if([12,1,2].includes(m)) season='winter';
+    else if([3,4,5].includes(m)) season='spring';
+    else if([6,7,8].includes(m)) season='summer';
+    else if([9,10,11].includes(m)) season='autumn';
+    document.documentElement.setAttribute('data-season', season);
+  })();
+
+  // ==== Skeleton transitions ====
+  const skeleton = document.getElementById('skeleton');
+  const _setView = setView;
+  setView = function(name){
+    if(skeleton){ skeleton.classList.remove('hide'); }
+    setTimeout(()=>{ _setView(name); if(skeleton){ skeleton.classList.add('hide'); } }, 220);
+  };
+
+  // ==== Confetti variants on submit ====
+  
+// === XP & Level System (offline, lokal) ===
+const LS_XP = 'fs_xp_v1';
+const LS_ROUNDS = 'fs_rounds_v1';
+const LVL_STEP = 100; // XP pro Level (einfacher Start)
+
+function getXP(){ try{ return Number(localStorage.getItem(LS_XP) || 0); }catch(e){ return 0; } }
+function setXP(v){ try{ localStorage.setItem(LS_XP, String(Math.max(0, Math.floor(v)))); }catch(e){} }
+function getLevelFromXP(x){ return Math.floor(x / LVL_STEP) + 1; }
+function getLevel(){ return getLevelFromXP(getXP()); }
+
+function addXP(amt){
+  const add = Math.max(0, Math.floor(amt||0));
+  const before = getXP();
+  const beforeLvl = getLevelFromXP(before);
+  const after = before + add;
+  setXP(after);
+  const afterLvl = getLevelFromXP(after);
+  if(afterLvl > beforeLvl){ showLevelUp(afterLvl); 
+  try{ window.dispatchEvent(new CustomEvent('xp:change', { detail:{ xp: getXP && getXP(), level: (typeof getLevel==='function'?getLevel():undefined) } })); }catch(e){}
+}
+  renderLevelBadge();
+  return add;
+}
+
+function calcXPFromRound({score,total,elapsedMs,mode,diff}){
+  const pct = total ? (score/total) : 0;
+  // Grund-XP: Prozentzahl (0..100)
+  let base = Math.round(pct*100);
+  // Schwierigkeits-Multiplikator
+  const diffMul = (diff==='hard') ? 1.5 : (diff==='medium' ? 1.2 : 1.0);
+  // Modus-Multiplikator (Blitz ist kürzer)
+  const modeMul = (mode==='blitz') ? 0.8 : 1.0;
+  let xp = Math.round(base * diffMul * modeMul);
+  // Perfect +50
+  if(total>0 && score===total) xp += 50;
+  // Schnellbonus: <50% der Zeit genutzt (nur bei nicht-Blitz)
+  if(mode!=='blitz'){
+    const limit = DIFFS[diff]?.ms || 120000;
+    if(elapsedMs < limit*0.5) xp += 20;
+  }
+  return Math.max(0, xp);
+}
+
+function showLevelUp(level){
+  try{ launchConfetti(2000, 160); }catch(e){}
+  // kleiner Toast
+  const t = document.createElement('div');
+  t.style.position='fixed'; t.style.left='50%'; t.style.top='18px'; t.style.transform='translateX(-50%)';
+  t.style.background='rgba(255,255,255,0.9)'; t.style.backdropFilter='blur(8px)'; t.style.border='1px solid var(--border)';
+  t.style.padding='10px 14px'; t.style.borderRadius='12px'; t.style.boxShadow='var(--shadow)'; t.style.zIndex=9999;
+  t.style.fontWeight='800';
+  t.textContent = '🎖️ Level-Up! Level ' + level;
+  document.body.appendChild(t);
+  setTimeout(()=> t.remove(), 2400);
+}
+
+// Level/XP Badge im Header neben Streak einfügen
+
+// === User Badge (Name/Schule/Stadt) ===
+function renderUserBadge(){
+  try{
+    const name = (localStorage.getItem('fs_last_name_v1')||'').trim();
+    const school = (localStorage.getItem('fs_last_school_v1')||'').trim();
+    const city = (localStorage.getItem('fs_last_city_v1')||'').trim();
+    const badge = document.getElementById('userBadge');
+    if(!badge) return;
+    if(name || school || city){
+      const parts = [];
+      if(name) parts.push('👤 ' + name);
+      if(school) parts.push('🚗 ' + school + (city? ', ' + city : ''));
+      else if(city) parts.push('📍 ' + city);
+      badge.textContent = parts.join(' • ');
+      badge.classList.remove('hide');
+    }else{
+      badge.textContent = '👤 —';
+      // badge.classList.add('hide'); // alternativ: ausblenden
+    }
+  }catch(e){}
+}
+document.addEventListener('DOMContentLoaded', renderUserBadge, {once:true});
+
+function ensureLevelBadge(){
+  const streakEl = document.getElementById('streakBadge');
+  if(!streakEl) return null;
+  let badge = document.getElementById('levelBadge');
+  if(!badge){
+    badge = document.createElement('span');
+    badge.id = 'levelBadge';
+    badge.className = 'streak';
+    badge.style.marginLeft = '6px';
+    badge.innerHTML = '🎖️ Level: <b id="levelVal">1</b> • XP: <b id="xpVal">0</b>';
+    const hd = streakEl.parentElement;
+    if(hd) hd.appendChild(badge);
+  }
+  return badge;
+}
+function renderLevelBadge(){
+  ensureLevelBadge();
+  const xp = getXP();
+  const lvl = getLevelFromXP(xp);
+  const xpVal = document.getElementById('xpVal');
+  const levelVal = document.getElementById('levelVal');
+  if(xpVal) xpVal.textContent = String(xp);
+  if(levelVal) levelVal.textContent = String(lvl);
+}
+document.addEventListener('DOMContentLoaded', ()=>{ renderLevelBadge(); }, {once:true});
+
+  const _submitOrig = submit;
+  submit = function(){
+    _submitOrig();
+    // variant effect: perfect = emoji stars/medal, great = stars, else none
+    const raw=localStorage.getItem(LS.lastResult);
+    let sc=0; try{ sc=JSON.parse(raw||'{}').score||0 }catch{}
+    let tot=0; if(mode==='classic'){ tot=QUESTIONS_CLASSIC.length } else if(mode==='image'){ tot=QUESTIONS_IMAGE.length } else if(mode==='drag'){ tot=QUESTIONS_DRAG.length } else { tot=blitzIndex }
+    if(tot>0 && sc===tot){ launchConfetti(2200,150); } else if(tot>0 && sc>=Math.ceil(tot*0.8)){ launchConfetti(1500,90); }
+    // achievements
+    const streak = (function(){ try{ return (JSON.parse(localStorage.getItem('fs_streak_v1')||'{}').count)||0 }catch(e){ return 0 } })();
+    renderAchievements( collectAchievements({mode, score:sc, total:tot, elapsedMs, streak}) );
+    // --- XP/Level awarding ---
+    try{
+      const gained = calcXPFromRound({ score: sc, total: tot, elapsedMs, mode, diff });
+      const added = addXP(gained);
+      // kleine Anzeige im Achievement-Bereich
+      const box = document.getElementById('achievements');
+      if(box){
+        const chip = document.createElement('span');
+        chip.className = 'badge ach';
+        chip.textContent = '⭐ +' + added + ' XP';
+        box.appendChild(chip);
+      }
+    }catch(e){}
+
+  };
+
+  // ==== Streak Counter (days-in-a-row) ====
+  const LS_STREAK = 'fs_streak_v1';
+  function loadStreak(){
+    try{ return JSON.parse(localStorage.getItem(LS_STREAK) || '{"count":0,"last":"0"}'); }catch{ return {count:0, last:"0"}; }
+  }
+  function saveStreak(obj){ try{ localStorage.setItem(LS_STREAK, JSON.stringify(obj)); }catch{} }
+  function updateStreakOnPlay(){
+    const s = loadStreak(); const today = new Date(); const t = today.toDateString();
+    const last = s.last;
+    if(!last){ s.count = 1; s.last = t; }
+    else{
+      const lastDate = new Date(last);
+      const diffDays = Math.floor((today - new Date(lastDate.toDateString())) / 86400000);
+      if(diffDays === 0){ /* same day, keep */ s.last = t; }
+      else if(diffDays === 1){ s.count = (s.count||0) + 1; s.last = t; }
+      else{ s.count = 1; s.last = t; }
+    }
+    saveStreak(s); renderStreak(); return s.count;
+  }
+  function renderStreak(){
+    const s = loadStreak();
+    const el = document.getElementById('streakVal'); if(el) el.textContent = s.count||0;
+  }
+  renderStreak();
+
+  // ===== Data =====
+  function buildClassicQuestions(){
+  function _shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+  return (typeof cshuffle==='function'?cshuffle: _shuffle)([
+    { id:1, q:"Wie hoch ist die zulässige Höchstgeschwindigkeit für Pkw innerorts (wenn nichts anderes angeordnet ist)?", options:["30 km/h","50 km/h","60 km/h","70 km/h"], a:1 },
+    { id:2, q:"An einer Kreuzung ohne Schilder oder Ampeln gilt:", options:["Links hat Vorfahrt","Rechts vor links","Geradeaus hat Vorfahrt","Der Schnellere hat Vorfahrt"], a:1 },
+    { id:3, q:"Ein Linienbus steht an einer Haltestelle mit eingeschaltetem Warnblinker. Wie fährst du vorbei?", options:["Mit 50 km/h zügig vorbei","Nur im Schritttempo und bremsbereit","Überholen verboten, immer anhalten","Mit Hupen ankündigen und vorbeifahren"], a:2 },
+    { id:4, q:"Faustformel Reaktionsweg: Bei 50 km/h legst du in 1 Sekunde etwa zurück…", options:["10 m","15 m","20 m","25 m"], a:1 },
+    { id:5, q:"Faustformel Bremsweg (Trocken, normale Bremsung): Bei 50 km/h beträgt der Bremsweg ca.…", options:["10 m","15 m","20 m","25 m"], a:3 },
+    { id:6, q:"Mindestüberholabstand zu Radfahrern innerorts?", options:["1,0 m","1,5 m","2,0 m","3,0 m"], a:1 },
+    { id:7, q:"Mindestüberholabstand zu Radfahrern außerorts?", options:["1,0 m","1,5 m","2,0 m","2,5 m"], a:2 },
+    { id:8, q:"Wie groß sollte der Sicherheitsabstand außerorts mindestens sein (Faustregel)?", options:["Ein Viertel des Tachowerts (m)","Halber Tachowert (m)","Doppelter Tachowert (m)","Fester Wert: 30 m"], a:1 },
+    { id:9, q:"Was bedeutet Gelb an der Ampel (ohne Pfeil)?", options:["Sofort beschleunigen","Nur bei Rot anhalten","Vor der Kreuzung warten, falls gefahrlos möglich","Immer weiterfahren"], a:2 },
+    { id:10, q:"Telefon in der Hand während der Fahrt…", options:["…ist erlaubt, wenn man nur kurz schaut.","…ist verboten (§23 StVO).","…ist nur für Beifahrer verboten.","…ist erlaubt, wenn man <10 km/h fährt."], a:1 },
+    { id:11, q:"Wo ist Parken verboten?", options:["5 m vor Fußgängerüberwegen","5 m hinter Fußgängerüberwegen","Im verkehrsberuhigten Bereich","In gekennzeichneten Parkbuchten"], a:0 },
+    { id:12, q:"Wie verhältst du dich bei \"Rechts vor links\" und abgesenktem Bordstein (du kommst vom Bordstein)?", options:["Ich habe Vorfahrt","Gleichberechtigte Vorfahrt","Ich muss warten und Rücksicht nehmen","Nur Fußgänger haben Vorfahrt"], a:2 },
+    { id:13, q:"0,5‑Promillegrenze: Was droht beim ersten Verstoß (ohne Ausfallerscheinungen)?", options:["Keine Folgen","500 € Bußgeld, 2 Punkte, 1 Monat Fahrverbot","Nur Verwarnung","Nur Punkte, kein Bußgeld"], a:1 },
+    { id:14, q:"Rechenfrage: Anhalteweg bei 50 km/h (Faustformel, trocken, normale Bremsung)?", options:["25 m","30 m","40 m","50 m"], a:2 },
+    { id:15, q:"Du fährst außerorts 100 km/h. Welcher Mindestabstand zum Vordermann gilt als Faustregel?", options:["25 m","40 m","50 m","100 m"], a:2 },
+    { id:16, q:"Ein Bus nähert sich mit Warnblinklicht einer Haltestelle. Was gilt?", options:["Überholen erlaubt mit 80 km/h","Überholen verboten","Nur Schrittgeschwindigkeit beim Vorbeifahren","Keine besondere Regel"], a:1 },
+    { id:17, q:"Innerorts an Kreuzungen/Einfahrten: Wie weit musst du beim Parken mindestens Abstand zum Schnittpunkt der Fahrbahnkanten halten?", options:["3 m","5 m","8 m","10 m"], a:1 },
+    { id:18, q:"Du willst einen Radfahrer außerorts überholen. Wie groß ist der Mindestabstand?", options:["1,0 m","1,5 m","2,0 m","2,5 m"], a:2 },
+    { id:19, q:"Rechts-vor-links gilt…", options:["…nur, wenn ich rechts abbiege.","…grundsätzlich an Kreuzungen ohne besondere Regelung.","…nie bei Einmündungen.","…nur nachts."], a:1 },
+    { id:20, q:"Bei Gelb an der Ampel fährst du noch, weil Bremsen nur mit Vollbremsung möglich wäre. Richtig?", options:["Ja, Weiterfahren ist erlaubt.","Nein, immer anhalten.","Nur wenn hinter mir niemand fährt.","Ich muss immer stehen bleiben, egal was passiert."], a:0 }
+  ]).slice(0,10);
+}
+let QUESTIONS_CLASSIC = buildClassicQuestions();
+
+  const QUESTIONS_IMAGE = [
+    { id:101, emoji:"🚦", q:"Die Ampel zeigt Gelb. Was machst du (sicher möglich)?", options:["Weiterfahren","Beschleunigen","Anhalten","Hupen"], a:2 },
+    { id:102, emoji:"🚸", q:"Dieses Zeichen vor dir. Was gilt?", options:["Vorfahrtstraße","Fußgängerüberweg","Kinder","Überholverbot"], a:2 },
+    { id:103, emoji:"🛑", q:"Du siehst dieses Schild an einer Kreuzung. Dein Verhalten?", options:["Langsam rollen","Vorsichtig tasten","Vollgas","Anhalten (Stop)"], a:3 }
+  ];
+  /* QUESTIONS_DRAG will be generated dynamically below */
+  const QUESTIONS_BLITZ = [
+    { id:301, q:"Innerorts (ohne Zusatz) max …?", options:["30","50","70","90"], a:1 },
+    { id:302, q:"Vorfahrt im Kreisverkehr?", options:["Einfahrende","Im Kreis","Fußgänger","Niemand"], a:1 },
+    { id:303, q:"Abstand trocken?", options:["1/2 Tachowert","1/10 Tachowert","immer 10m","egal"], a:0 },
+    { id:304, q:"Gelb bedeutet…", options:["Gas","Sofort rechts ran","Anhalten wenn möglich","Immer fahren"], a:2 },
+    { id:305, q:"Überholen auf AB?", options:["Links","Rechts","Standstreifen","beides"], a:0 },
+  ];
+  const MODES = { classic:{label:"📝 Klassisch"}, image:{label:"📷 Bild"}, drag:{label:"🧩 Drag & Drop"}, blitz:{label:"⚡ Blitzrunde"} };
+
+  // ===== State =====
+  const LS = { leaderboard:'fs_leaderboard_v1', lastSubmission:'fs_last_submission_v1', lastResult:'fs_last_result_v1', diff:'fs_diff', mode:'fs_mode' };
+  const $ = (q, el=document) => el.querySelector(q);
+  const sections = { home:$('#home'), quiz:$('#quiz'), result:$('#result'), leaderboard:$('#leaderboard') };
+  const el = {
+    qNum: $('#qNum'), qTotal: $('#qTotal'), qText: $('#qText'), answers: $('#answers'),
+    progBar: $('#progBar'), elapsed: $('#elapsed'),
+    prev: $('#prev'), next: $('#next'),
+    score: $('#score'), timeSpent: $('#timeSpent'), scoreBar: $('#scoreBar'), name: $('#name'), school: $('#school'), city: $('#city'), school: $('#school'), city: $('#city'), submitLB: $('#submitLB'), lbHint: $('#lbHint'),
+    lbList: $('#lbList'), lbCount: $('#lbCount'), cooldownText: $('#cooldownText'),
+    diffChips: $('#diffChips'), diffLabel: $('#diffLabel'),
+    countdown: $('#countdown'), countBubble: $('#countBubble'),
+    imgWrap: $('#imgWrap'), imgCard: $('#imgCard'),
+    dragStage: $('#dragStage'), dropzone: $('#dropzone'),
+    modeLabel: $('#modeLabel')
+  };
+  const tabs = { home: $('#tabHome'), lb: $('#tabLB') };
+  const actions = { startBtn: $('#startBtn'), again: $('#again'), seeLB: $('#seeLB'), backHome: $('#backHome') };
+  $('#year').textContent = new Date().getFullYear();
+
+  let mode = localStorage.getItem(LS.mode) || 'classic';
+  let diff = localStorage.getItem(LS.diff) || 'easy';
+  let answers = {}; let idx = 0; let startedAt = 0; let tickId = 0; let elapsedMs = 0; let countdownMs = 0;
+  const DIFFS = { easy:{label:'🐣 Leicht', ms:180000}, medium:{label:'🚗 Mittel', ms:120000}, hard:{label:'🏎️ Schwer', ms:60000} };
+  const BLITZ_MS = 30000;
+  let blitzScore = 0; let blitzIndex = 0;
+
+  // ===== Rules =====
+  const rulesBox = document.getElementById('rulesBox');
+  const rulesIcon = document.getElementById('rulesIcon');
+  const rulesTitle = document.getElementById('rulesTitle');
+  const rulesMode = document.getElementById('rulesMode');
+  const rulesDiff = document.getElementById('rulesDiff');
+  const rulesBody = document.getElementById('rulesBody');
+
+  function rulesFor(mode, diff){
+    const timeByDiff = { easy:'3:00', medium:'2:00', hard:'1:00' };
+    const icons = { classic:'📝', image:'🖼️', drag:'🧩', blitz:'⚡' };
+    let title = 'Spielregeln'; let body = '';
+    if(mode==='classic'){ title='Klassisch – Regeln'; body=`• 10 Fragen, Multiple Choice.\n• Zeitlimit: ${timeByDiff[diff]} insgesamt.\n• Punkte: +1 pro richtiger Antwort.\n• Navigation: Weiter/Zurück, am Ende Auswertung.`; }
+    else if(mode==='image'){ title='Bildmodus – Regeln'; body=`• 10 Bildfragen (Schilder/Szenen).\n• Zeitlimit: ${timeByDiff[diff]}.\n• Punkte: +1 pro richtiger Antwort.\n• Tippe die passende Option unter dem Bild.`; }
+    else if(mode==='drag'){ title='Drag & Drop – Regeln'; body=`• Ordne die richtigen Symbole der Zielzone zu.\n• Zeitlimit: ${timeByDiff[diff]}.\n• Punkte: +1 pro korrekt platziertes Symbol.`; }
+    
+    return { title, body, icon: icons[mode] };
+  }
+  function updateRulesReveal(){
+    const r = rulesFor(mode, diff);
+    rulesIcon.textContent = r.icon; rulesTitle.textContent = r.title;
+    rulesMode.textContent = MODES[mode].label; rulesDiff.textContent = DIFFS[diff].label;
+    rulesBody.innerText = r.body;
+  // Calm Start: slide reveal the rulesCard on changes
+  try{
+    const rc = document.querySelector('.rulesCard');
+    if(rc){
+      rc.classList.remove('reveal');
+      // force reflow to restart animation
+      void rc.offsetWidth;
+      rc.classList.add('reveal');
+      setTimeout(()=> rc.classList.remove('reveal'), 400);
+    }
+  }catch(e){}
+
+  }
+
+  // ===== Mode & Diff apply =====
+  function applyMode(name){ mode = name; try{ localStorage.setItem(LS.mode, name);}catch{}; [...document.getElementById('modeChips').children].forEach(ch=>ch.classList.toggle('sel', ch.dataset.mode===name)); $('#modeLabel').textContent = MODES[name].label; updateRulesReveal(); }
+  function applyDiff(name){ diff = name; try{ localStorage.setItem(LS.diff, name);}catch{}; [...el.diffChips.children].forEach(ch=>ch.classList.toggle('sel', ch.dataset.diff===name)); el.diffLabel.textContent = DIFFS[name].label; updateRulesReveal(); }
+  applyMode(mode); applyDiff(diff);
+
+  onClickDelegate(document.getElementById('modeChips'), '.chip', (b)=> applyMode(b.dataset.mode));
+  onClickDelegate(el.diffChips, '.chip', (b)=> applyDiff(b.dataset.diff));
+
+  // ===== Tabs =====
+  function setView(name){
+    for(const k in sections){ sections[k].classList.toggle('hide', k!==name) }
+    if(name==='leaderboard') renderLB();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  onClick(tabs.home, ()=> setView('home'));
+  onClick(tabs.lb, ()=> setView('leaderboard'));
+
+  // ===== Helpers =====
+  function fmtMs(ms){ const s=Math.max(0, Math.floor(ms/1000)); const m=Math.floor(s/60); const r=s%60; const h=Math.floor(m/60); const mm=(m%60).toString().padStart(2,'0'); const rr=r.toString().padStart(2,'0'); return (h? h+':':'')+mm+':'+rr; }
+  function setCountdownVisual(ms){
+    document.getElementById('countdown').textContent = fmtMs(ms);
+    el.countBubble.classList.remove('warn','danger');
+    if(ms <= 10000 && ms > 0) el.countBubble.classList.add('danger');
+    else if(ms <= 30000) el.countBubble.classList.add('warn');
+  }
+  function updateProgress(){
+    const total = (mode==='blitz') ? 100 : questionsOfMode().length;
+    const answered = (mode==='blitz') ? blitzIndex : Object.values(answers).filter(v=>v!==undefined).length;
+    el.progBar.style.width = Math.round((answered/total)*100)+'%';
+  }
+  function questionsOfMode(){ return mode==='classic'?QUESTIONS_CLASSIC : mode==='image'?QUESTIONS_IMAGE : mode==='drag'?QUESTIONS_DRAG : QUESTIONS_BLITZ; }
+
+  // ===== Renderers (click only) =====
+  function renderClassic(q){
+    el.imgWrap.classList.add('hide'); el.dragStage.classList.add('hide');
+    el.qText.textContent = `❓ ${q.q}`; el.answers.innerHTML='';
+    let mistakes = [];
+    function pushMistake(q, icon){
+      const yourIndex = answers[q.id];
+      const correctIndex = q.a;
+      const yourText = (yourIndex!=null && q.options) ? q.options[yourIndex] : null;
+      const correctText = (correctIndex!=null && q.options) ? q.options[correctIndex] : null;
+      mistakes.push({ id:q.id, q: q.q || q.prompt || 'Aufgabe', icon, yourIndex, correctIndex, yourText, correctText, exp: q.exp });
+    }
+
+    q.options.forEach((t,i)=>{
+      const b=document.createElement('button'); b.className='ans'; b.type='button';
+      b.innerHTML=`<span class="tag">${String.fromCharCode(65+i)}</span><span>${t}</span>`;
+      b.addEventListener('click', ()=>{ answers[q.id]=i; [...el.answers.children].forEach(ch=>ch.classList.remove('sel')); b.classList.add('sel'); updateProgress(); }, {passive:false});
+      if(answers[q.id]===i) b.classList.add('sel'); el.answers.appendChild(b);
+    });
+  }
+  function renderImage(q){
+    el.dragStage.classList.add('hide'); el.imgWrap.classList.remove('hide');
+    el.imgCard.textContent = q.emoji || '🖼️'; el.qText.textContent = `❓ ${q.q}`; el.answers.innerHTML='';
+    let mistakes = [];
+    function pushMistake(q, icon){
+      const yourIndex = answers[q.id];
+      const correctIndex = q.a;
+      const yourText = (yourIndex!=null && q.options) ? q.options[yourIndex] : null;
+      const correctText = (correctIndex!=null && q.options) ? q.options[correctIndex] : null;
+      mistakes.push({ id:q.id, q: q.q || q.prompt || 'Aufgabe', icon, yourIndex, correctIndex, yourText, correctText, exp: q.exp });
+    }
+
+    q.options.forEach((t,i)=>{
+      const b=document.createElement('button'); b.className='ans'; b.type='button';
+      b.innerHTML=`<span class="tag">${String.fromCharCode(65+i)}</span><span>${t}</span>`;
+      b.addEventListener('click', ()=>{ answers[q.id]=i; [...el.answers.children].forEach(ch=>ch.classList.remove('sel')); b.classList.add('sel'); updateProgress(); }, {passive:false});
+      if(answers[q.id]===i) b.classList.add('sel'); el.answers.appendChild(b);
+    });
+  }
+  // Drag & Drop
+  function makeDraggable(elm){
+    let sx=0, sy=0, ox=0, oy=0, dragging=false, homeParent=null, homeNext=null;
+    const onDown=(e)=>{ dragging=true; const p=e.touches? e.touches[0]:e; sx=p.clientX; sy=p.clientY; const r=elm.getBoundingClientRect(); ox=r.left; oy=r.top; homeParent=elm.parentElement; homeNext=elm.nextElementSibling; elm.style.position='absolute'; elm.style.zIndex=1000; document.body.appendChild(elm); elm.style.left=ox+'px'; elm.style.top=oy+'px'; };
+    const onMove=(e)=>{ if(!dragging) return; const p=e.touches? e.touches[0]:e; const dx=p.clientX-sx; const dy=p.clientY-sy; elm.style.left=(ox+dx)+'px'; elm.style.top=(oy+dy)+'px'; };
+    const onUp=()=>{ if(!dragging) return; dragging=false;
+      if(rectsOverlap(elm, el.dropzone)){
+        // mark result and give visual feedback
+        checkDrop(elm);
+        // Ensure dropzone can position children
+        if(getComputedStyle(el.dropzone).position === 'static'){
+          el.dropzone.style.position = 'relative';
+        }
+        // Move the element into the dropzone and center it perfectly
+        try { el.dropzone.appendChild(elm); } catch(e){ /* ignore */ }
+        elm.style.position = 'absolute';
+        elm.style.left = '50%';
+        elm.style.top = '50%';
+        elm.style.transform = 'translate(-50%, -50%)';
+        elm.style.zIndex = '1001';
+      } else {
+        // revert back to original container
+        if(homeParent){
+          if(homeNext && homeNext.parentElement===homeParent){ homeParent.insertBefore(elm, homeNext); }
+          else { homeParent.appendChild(elm); }
+        }
+        elm.style.position='';
+        elm.style.left='';
+        elm.style.top='';
+        elm.style.transform='';
+        elm.style.zIndex='';
+      }
+    };
+    elm.addEventListener('pointerdown', onDown); document.addEventListener('pointermove', onMove); document.addEventListener('pointerup', onUp);
+  }
+  function rectsOverlap(a,b){ const r1=a.getBoundingClientRect(), r2=b.getBoundingClientRect(); return !(r2.left>r1.right || r2.right<r1.left || r2.top>r1.bottom || r2.bottom<r1.top); }
+  function checkDrop(token){ const q = questionsOfMode()[idx]; if(rectsOverlap(token, el.dropzone)){ const ok = token.dataset.correct==='true'; el.dropzone.style.background = ok ? 'rgba(0,255,200,.15)' : 'rgba(255,50,50,.15)'; setTimeout(()=> el.dropzone.style.background = '', 300); answers[q.id] = ok ? 1 : 0; updateProgress(); } }
+  function renderDrag(q){
+    el.answers.innerHTML='';
+    // clear any previous token from the dropzone
+    try{ while(el.dropzone && el.dropzone.firstChild){ el.dropzone.removeChild(el.dropzone.firstChild); } }catch(e){}
+
+    let mistakes = [];
+    function pushMistake(q, icon){
+      const yourIndex = answers[q.id];
+      const correctIndex = q.a;
+      const yourText = (yourIndex!=null && q.options) ? q.options[yourIndex] : null;
+      const correctText = (correctIndex!=null && q.options) ? q.options[correctIndex] : null;
+      mistakes.push({ id:q.id, q: q.q || q.prompt || 'Aufgabe', icon, yourIndex, correctIndex, yourText, correctText, exp: q.exp });
+    }
+ el.imgWrap.classList.add('hide'); el.dragStage.classList.remove('hide'); el.qText.textContent = q.prompt;
+    q.options.forEach((o)=>{ const t=document.createElement('div'); t.className='draggable'; if (o.img) { t.innerHTML = `<img src='${o.img}' alt='Zeichen' style='width:100%;height:100%;object-fit:contain;display:block'/>`; } else { t.textContent = (o.emoji || '⬜'); } t.dataset.correct=o.correct; el.answers.appendChild(t); makeDraggable(t); });
+  }
+  function renderBlitzQuestion(){
+    const q = QUESTIONS_BLITZ[blitzIndex % QUESTIONS_BLITZ.length];
+    el.qText.textContent = `❓ ${q.q}`; el.answers.innerHTML='';
+    let mistakes = [];
+    function pushMistake(q, icon){
+      const yourIndex = answers[q.id];
+      const correctIndex = q.a;
+      const yourText = (yourIndex!=null && q.options) ? q.options[yourIndex] : null;
+      const correctText = (correctIndex!=null && q.options) ? q.options[correctIndex] : null;
+      mistakes.push({ id:q.id, q: q.q || q.prompt || 'Aufgabe', icon, yourIndex, correctIndex, yourText, correctText, exp: q.exp });
+    }
+ el.imgWrap.classList.add('hide'); el.dragStage.classList.add('hide');
+    q.options.forEach((t,i)=>{ const b=document.createElement('button'); b.className='ans'; b.type='button'; b.innerHTML=`<span class="tag">${String.fromCharCode(65+i)}</span><span>${t}</span>`; b.addEventListener('click', ()=>{ if(i===q.a) blitzScore++; blitzIndex++; updateProgress(); renderBlitzQuestion(); }, {passive:false}); el.answers.appendChild(b); });
+    el.qNum.textContent = String(blitzIndex+1); el.qTotal.textContent = '∞'; el.next.disabled = true; el.prev.disabled = true;
+  }
+  function renderQuestion(){
+    const qs = questionsOfMode();
+    if(mode==='blitz'){ renderBlitzQuestion(); return; }
+    const q = qs[idx];
+    el.qNum.textContent = String(idx+1); el.qTotal.textContent = String(qs.length);
+    el.prev.disabled = idx===0; el.next.disabled = false; el.next.textContent = (idx<qs.length-1? '➡️ Weiter':'✅ Auswerten');
+    if(mode==='classic') renderClassic(q);
+    else if(mode==='image') renderImage(q);
+    else if(mode==='drag') renderDrag(q);
+  }
+
+  // ===== Quiz flow =====
+  function start(){ updateStreakOnPlay(); try{ const r=Number(localStorage.getItem(LS_ROUNDS)||0); localStorage.setItem(LS_ROUNDS, String(r+1)); }catch(e){}
+    answers={}; idx=0; startedAt=Date.now(); elapsedMs=0; countdownMs = (mode==='blitz') ? BLITZ_MS : DIFFS[diff].ms;
+    if(mode==='blitz'){ blitzScore=0; blitzIndex=0; }
+    if(tickId) clearInterval(tickId); tickId=setInterval(tick, 1000);
+    setView('quiz'); document.getElementById('modeLabel').textContent = MODES[mode].label; el.diffLabel.textContent = DIFFS[diff].label;
+    setCountdownVisual(countdownMs); renderQuestion(); updateProgress();
+  }
+  function stopTimer(){ if(tickId){ clearInterval(tickId); tickId=0; } }
+  function tick(){ elapsedMs = Date.now()-startedAt; el.elapsed.textContent = Math.floor(elapsedMs/1000)+'s'; countdownMs = Math.max(0, countdownMs-1000); setCountdownVisual(countdownMs); if(countdownMs===0){ stopTimer(); submit(); } }
+  function submit(){
+    stopTimer();
+    // Drag cleanup (avoid overlay)
+    document.querySelectorAll('.draggable').forEach(n=>{ if(n && n.parentElement===document.body) n.remove(); 
+  try{ if(typeof renderLevelBadge==='function') renderLevelBadge(); }catch(e){}
+  try{ if(window.renderStatsLine) window.renderStatsLine(); }catch(e){}
+});
+    el.answers.innerHTML='';
+    let mistakes = [];
+    function pushMistake(q, icon){
+      const yourIndex = answers[q.id];
+      const correctIndex = q.a;
+      const yourText = (yourIndex!=null && q.options) ? q.options[yourIndex] : null;
+      const correctText = (correctIndex!=null && q.options) ? q.options[correctIndex] : null;
+      mistakes.push({ id:q.id, q: q.q || q.prompt || 'Aufgabe', icon, yourIndex, correctIndex, yourText, correctText, exp: q.exp });
+    }
+
+    let score=0, total=0;
+    if(mode==='blitz'){ score=blitzScore; total=blitzIndex; }
+    else if(mode==='drag'){ const qs=QUESTIONS_DRAG; total=qs.length; qs.forEach(q=>{ if(answers[q.id]) score++; else mistakes.push({ id:q.id, q:q.prompt, icon:'🧩', exp:q.exp }); }); }
+    else if(mode==='image'){ const qs=QUESTIONS_IMAGE; total=qs.length; qs.forEach(q=>{ if(answers[q.id]===q.a) score++; else pushMistake(q,'🖼️'); }); }
+    else { const qs=QUESTIONS_CLASSIC; total=qs.length; qs.forEach(q=>{ if(answers[q.id]===q.a) score++; else pushMistake(q,'📝'); }); }
+    const pct = total? Math.round((score/total)*100) : 0;
+    try{ updateDGOnSubmit({score, total, elapsedMs}); }catch(e){}
+    el.score.textContent = `${score} / ${total}${mode==='blitz'?' (Blitz)':''}`; el.scoreBar.style.width = (total? pct:0)+'%'; el.timeSpent.textContent = (function(ms){ const s=Math.max(0, Math.floor(ms/1000)); const m=Math.floor(s/60); const r=s%60; const h=Math.floor(m/60); const mm=(m%60).toString().padStart(2,'0'); const rr=r.toString().padStart(2,'0'); return (h? h+':':'')+mm+':'+rr; })(elapsedMs);
+    localStorage.setItem(LS.lastResult, JSON.stringify({ score, ts: Date.now(), mode }));
+    setView('result'); refreshLBHint(); renderExplanations(mistakes);
+    if(total>0 && score===total){ launchConfetti(); }
+  }
+
+  
+  // ==== Erklärungen (Mapping je Frage-ID) ====
+  const EXPL = {
+    // Klassisch
+    1:"In Deutschland gilt innerorts grundsätzlich 50 km/h, sofern nichts anderes ausgeschildert ist.",
+    2:"An Fußgängerüberwegen musst du anhalten und Vorrang gewähren.",
+    3:"Gelb heißt: Anhalten, wenn es gefahrlos möglich ist.",
+    4:"Faustregel Abstand: halber Tachowert (in Metern).",
+    5:"Grundsätzlich links überholen. Rechtsüberholen nur in Ausnahmen.",
+    6:"Rundes blaues Schild mit Pfeil = vorgeschriebene Fahrtrichtung.",
+    7:"In Tempo‑30‑Zonen gelten die allgemeinen Parkregeln.",
+    8:"Im Kreisverkehr hat der Verkehr im Kreis Vorrang.",
+    9:"Schulterblick = in den toten Winkel schauen.",
+    10:"Bei winterlichen Bedingungen Winter-/Ganzjahresreifen (situative Winterreifenpflicht).",
+    // Bildmodus
+    101:"Gelb bedeutet: anhalten, wenn es sicher möglich ist.",
+    102:"Zeichen 136 „Kinder“ warnt – langsam und bremsbereit.",
+    103:"Stoppschild: erst vollständig anhalten, dann fahren.",
+    // Drag & Drop
+    201:"Umgekehrtes Dreieck (🔺) steht für „Vorfahrt gewähren“.",
+    202:"Achteckiges rotes Schild 🛑 = „Halt. Vorfahrt gewähren (Stop)“."
+  };
+
+  function renderExplanations(mistakes){
+    const box = document.getElementById('explanations');
+    if(!box) return;
+    if(!mistakes || mistakes.length===0){
+      box.innerHTML = '<div class="badge" style="display:inline-flex;gap:6px;align-items:center">✅ Keine Fehler – stark!</div>';
+      return;
+    }
+    const items = mistakes.map(m=>{
+      const your = (m.yourIndex!=null) ? String.fromCharCode(65+m.yourIndex)+'. ' : '';
+      const corr = (m.correctIndex!=null) ? String.fromCharCode(65+m.correctIndex)+'. ' : '';
+      const head = `<div style="font-weight:800;margin-bottom:4px">${m.icon||'❓'} ${m.q}</div>`;
+      const expl = m.exp || EXPL[m.id] || '';
+      const lines = [
+        (m.yourText? `Deine Antwort: <span class="mono">${your}${m.yourText}</span>` : ''),
+        (m.correctText? `Richtig: <span class="mono">${corr}${m.correctText}</span>` : ''),
+        (expl? `<div class="muted" style="margin-top:4px">${expl}</div>`:'')
+      ].filter(Boolean).join('<br>');
+      return `<li style="padding:10px 12px;border:none;border-radius:12px;background:rgba(255,255,255,.7)">${head}${lines}</li>`;
+    }).join('');
+    box.innerHTML = `<div class="hd" style="margin-bottom:6px"><h2 style="font-size:16px;margin:0">🧠 Begründungen zu deinen Fehlern</h2><div class="desc">Kurz erklärt, warum die richtige Lösung passt.</div></div><ol style="padding-left:0;list-style:none;display:grid;gap:8px">${items}</ol>`;
+  }
+
+  // ===== Buttons (CLICK ONLY) =====
+  onClick(actions.startBtn, start);
+  onClick(actions.again, start);
+  onClick(actions.seeLB, ()=>{ renderLB(); setView('leaderboard'); });
+  onClick(actions.backHome, ()=> setView('home'));
+  onClick(el.prev, ()=>{ if(mode==='blitz') return; if(idx>0){ idx--; renderQuestion(); updateProgress(); }});
+  onClick(el.next, ()=>{ if(mode==='blitz') return; const qs=questionsOfMode(); if(idx<qs.length-1){ idx++; renderQuestion(); updateProgress(); } else { submit(); }});
+  onClick(document.getElementById('submitLB'), handleLBSubmit);
+  document.getElementById('name').addEventListener('input', ()=> refreshLBHint(), {passive:false});
+
+  // ===== Leaderboard =====
+  function canSubmitLB(){ const lastSub=Number(localStorage.getItem(LS.lastSubmission)||0); if(Date.now()-lastSub<3600000) return false;
+    const raw=localStorage.getItem(LS.lastResult); if(!raw) return false; try{ const {ts}=JSON.parse(raw); return (Date.now()-ts)<=7200000 }catch{ return false } }
+  function refreshLBHint(){ el.submitLB.disabled = !canSubmitLB(); el.lbHint.textContent = canSubmitLB()? 'Bereit: Ergebnis ist frisch (≤ 2h) und 1h‑Limit frei.' : 'Hinweis: 1 Eintrag pro 1h und nur mit frischem Ergebnis (≤ 2h).'; }
+  function handleLBSubmit(){
+    if(!canSubmitLB()) return;
+    const raw = localStorage.getItem(LS.lastResult); if(!raw) return;
+    const last = JSON.parse(raw);
+    const name = (el.name.value||'Anonym').trim().slice(0,24);
+    const school = (el.school && el.school.value ? el.school.value : '').trim().slice(0,40);
+    const city = (el.city && el.city.value ? el.city.value : '').trim().slice(0,40);
+    const entry = { name, school, city, score:last.score, date:new Date().toISOString(), mode };
+    const lb = readLB(); lb.push(entry);
+    lb.sort((a,b)=> (b.score-a.score) || (new Date(a.date)-new Date(b.date)) );
+    writeLB(lb.slice(0,100));
+    localStorage.setItem(LS.lastSubmission, String(Date.now()));
+    el.name.value=''; if(el.school) el.school.value=''; if(el.city) el.city.value='';
+    updateCooldown(); renderLB(); setView('leaderboard');
+  }
+  function readLB(){ try{ return JSON.parse(localStorage.getItem(LS.leaderboard)||'[]')||[] }catch{ return [] } }
+  function writeLB(arr){ localStorage.setItem(LS.leaderboard, JSON.stringify(arr)); }
+  function renderLB(){ const lb=readLB(); const list=document.getElementById('lbList'); list.innerHTML='';
+    if(lb.length===0){ list.innerHTML='<li class="muted">Noch keine Einträge – hol dir den ersten Platz! 🥇</li>'; document.getElementById('lbCount').textContent=''; return; }
+    lb.forEach((e,i)=>{ const li=document.createElement('li'); li.innerHTML=`<div style="display:flex;align-items:center;gap:10px"><span class="badge">#${i+1}</span><div><div style="font-weight:800">${e.name}</div><div class="muted">${new Date(e.date).toLocaleString()} • ${e.mode||'classic'}</div>${(e.school||e.city)?`<div class='muted'>🚗 ${(e.school||'–')}${(e.city?`, ${e.city}`:'')}</div>`:''}</div></div><div class="mono">${e.score}</div>`; list.appendChild(li); });
+    document.getElementById('lbCount').textContent = `${lb.length} Einträge gespeichert (lokal)`;
+  }
+
+  // ===== Misc =====
+  function updateCooldown(){ const last=Number(localStorage.getItem(LS.lastSubmission)||0); const ms=3600000-(Date.now()-last);
+    document.getElementById('cooldownText').innerHTML = ms>0? `⏳ Nächster Ranglisten‑Eintrag in <span class="mono">${(function(ms){ const s=Math.max(0, Math.floor(ms/1000)); const m=Math.floor(s/60); const r=s%60; const h=Math.floor(m/60); const mm=(m%60).toString().padStart(2,'0'); const rr=r.toString().padStart(2,'0'); return (h? h+':':'')+mm+':'+rr; })(ms)}</span>` : `✅ <span style="color:var(--good)">Du kannst heute einen Eintrag erstellen.</span>`; }
+  document.addEventListener('DOMContentLoaded', function(){
+  document.getElementById('year').textContent = new Date().getFullYear();
+  document.getElementById('qTotal').textContent = QUESTIONS_CLASSIC.length;
+  updateCooldown(); updateRulesReveal(); setView('home');
+});
+  
+// Prefill last used name, school and city
+const LS_NAME = 'fs_last_name_v1';
+const LS_SCHOOL = 'fs_last_school_v1';
+const LS_CITY = 'fs_last_city_v1';
+try {
+  const prevName = localStorage.getItem(LS_NAME) || '';
+  const prevSchool = localStorage.getItem(LS_SCHOOL) || '';
+  const prevCity = localStorage.getItem(LS_CITY) || '';
+  if(document.getElementById('name') && !document.getElementById('name').value) document.getElementById('name').value = prevName;
+  if(el.school && !el.school.value) el.school.value = prevSchool;
+  if(el.city && !el.city.value) el.city.value = prevCity;
+} catch(e){}
+
+function rememberSchoolCity(){
+  try {
+    if(document.getElementById('name')) localStorage.setItem(LS_NAME, (document.getElementById('name').value||'').trim().slice(0,24));
+    if(el.school) localStorage.setItem(LS_SCHOOL, (el.school.value||'').trim().slice(0,40));
+    if(el.city) localStorage.setItem(LS_CITY, (el.city.value||'').trim().slice(0,40));
+  } catch(e){}
+}
+document.getElementById('submitLB')?.addEventListener('click', ()=>{ rememberSchoolCity(); try{ renderUserBadge(); }catch(e){} }, {passive:false});
+
+
+
+// === Guided Step Flow (no overload for first-time users) ===
+(function(){
+  const modeChips = document.getElementById('modeChips');
+  const diffChips = document.getElementById('diffChips');
+  const rulesBox  = document.getElementById('rulesBox');
+  const startRow  = document.getElementById('startRow');
+  const diffStepHd = document.getElementById('diffStepHd');
+  const rulesStepHd = document.getElementById('rulesStepHd');
+  const startBtn = document.getElementById('startBtn');
+
+  // Reset to collapsed state
+  function resetCollapsed(){
+    if(diffChips) diffChips.classList.add('collapsed');
+    if(diffStepHd) diffStepHd.classList.add('collapsed');
+    if(rulesBox) rulesBox.classList.add('collapsed');
+    if(rulesStepHd) rulesStepHd.classList.add('collapsed');
+    if(startRow) startRow.classList.add('collapsed');
+    if(startBtn) startBtn.disabled = true;
+  }
+
+  // Reveal Step 2 after mode select
+  function revealDiff(){
+    if(diffChips) diffChips.classList.remove('collapsed');
+    if(diffStepHd) diffStepHd.classList.remove('collapsed');
+  }
+
+  // Reveal Step 3 and Start after diff select
+  function revealRulesAndStart(){
+    if(rulesBox) rulesBox.classList.remove('collapsed');
+    if(rulesStepHd) rulesStepHd.classList.remove('collapsed');
+    if(startRow) startRow.classList.remove('collapsed');
+    if(startBtn) startBtn.disabled = false;
+  }
+
+  // Initialize: first-time users see only Step 1
+  try{
+    const hasMode = !!localStorage.getItem('fs_mode');
+    const hasDiff = !!localStorage.getItem('fs_diff');
+    resetCollapsed();
+    if(hasMode){
+      // highlight saved selection in UI
+      const m = localStorage.getItem('fs_mode');
+      const btn = modeChips?.querySelector(`[data-mode="${m}"]`);
+      if(btn){ btn.classList.add('sel'); applyMode(m); revealDiff(); }
+    }
+    if(hasDiff){
+      const d = localStorage.getItem('fs_diff');
+      const btn = diffChips?.querySelector(`[data-diff="${d}"]`);
+      if(btn){ btn.classList.add('sel'); applyDiff(d); revealRulesAndStart(); }
+    }
+  }catch(e){ resetCollapsed(); }
+
+  // Hook chip clicks (delegation already exists, we just reveal steps)
+  modeChips?.addEventListener('click', (e)=>{
+    const b = e.target.closest('.chip'); if(!b) return;
+    revealDiff();
+  }, {passive:false});
+
+  diffChips?.addEventListener('click', (e)=>{
+    const b = e.target.closest('.chip'); if(!b) return;
+    revealRulesAndStart();
+  }, {passive:false});
+
+  // Safety: when we navigate away and back to Home, don't keep everything open unless selections exist
+  const _setViewOrig = setView;
+  setView = function(name){
+    _setViewOrig(name);
+    if(name==='home'){
+      const hasMode = !!localStorage.getItem('fs_mode');
+      const hasDiff = !!localStorage.getItem('fs_diff');
+      resetCollapsed();
+      if(hasMode){ revealDiff(); }
+      if(hasDiff){ revealRulesAndStart(); }
+    }
+  };
+})();
+
+
+
+
+
+
+
+// === Profile Gate (Name/Schule/Ort) ===
+(function(){
+  const LS_NAME = 'fs_last_name_v1';
+  const LS_SCHOOL = 'fs_last_school_v1';
+  const LS_CITY = 'fs_last_city_v1';
+
+  function isValidEmail(v){
+    if(!v) return true; // optional
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+  }
+  function isValidLicenseFormat(v){
+    return /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test((v||'').trim().toUpperCase());
+  }
+  function addMonths(date, months){
+    const d = new Date(date.getTime());
+    const n = d.getDate();
+    d.setMonth(d.getMonth()+months);
+    if(d.getDate() < n){ d.setDate(0); } // Monatsende-Korrektur
+    return d;
+  }
+  function licenseStatus(){
+    try{
+      const code = (localStorage.getItem(LS_LIC)||'').toUpperCase();
+      const atIso = localStorage.getItem(LS_LIC_AT)||'';
+      if(!code || !atIso) return { active:false, reason:'Keine Lizenz aktiviert.' };
+      const at = new Date(atIso);
+      const exp = addMonths(at, 6);
+      const now = new Date();
+      const leftDays = Math.max(0, Math.ceil((exp - now)/86400000));
+      return { active: now < exp, code, at, exp, leftDays };
+    }catch(e){ return { active:false, reason:'Fehler beim Lesen der Lizenz.' }; }
+  }
+
+  const gate = document.getElementById('gate');
+  const profile = document.getElementById('profileGate');
+  const appWrap = document.getElementById('appWrap');
+  const gateBtn = document.getElementById('gateBtn');
+  const pgName = document.getElementById('pgName');
+  const pgSchool = document.getElementById('pgSchool');
+  const pgCity = document.getElementById('pgCity');
+  const pgEmail = document.getElementById('pgEmail');
+  const pgLicense = document.getElementById('pgLicense');
+  const pgLicStatus = document.getElementById('pgLicStatus');
+  const pgContinue = document.getElementById('pgContinue');
+
+  function loadPrefill(){
+    try{
+      pgName.value = localStorage.getItem(LS_NAME) || '';
+      pgSchool.value = localStorage.getItem(LS_SCHOOL) || '';
+      pgCity.value = localStorage.getItem(LS_CITY) || '';
+      pgEmail.value = localStorage.getItem(LS_EMAIL) || '';
+      pgLicense.value = (localStorage.getItem(LS_LIC) || '').toUpperCase();
+      renderLicStatus();
+      validate();
+    }catch(e){}
+  }
+
+  function renderLicStatus(){
+    const st = licenseStatus();
+    const code = (pgLicense.value||'').trim().toUpperCase();
+    pgLicStatus.className = 'muted';
+    if(st.active){
+      pgLicStatus.classList.add('ok');
+      pgLicStatus.textContent = 'Lizenz aktiv — verbleibend: ' + st.leftDays + ' Tage';
+    }else{
+      if(code && isValidLicenseFormat(code)){
+        pgLicStatus.textContent = 'Lizenz wird bei "Weiter" aktiviert (6 Monate gültig).';
+      }else{
+        pgLicStatus.classList.add('err');
+        pgLicStatus.textContent = 'Gib einen gültigen Lizenzcode ein (Format ABCD-1234-XYZ9).';
+      }
+    }
+  }
+  function validate(){
+    const hasName = (pgName.value||'').trim().length > 0;
+    const emailOk = isValidEmail(pgEmail.value||'');
+    const st = licenseStatus();
+    const code = (pgLicense.value||'').trim().toUpperCase();
+    const licOk = true; // Lizenz deaktiviert
+    pgContinue.disabled = !(hasName && emailOk);
+  }
+
+
+  function saveAll(){
+    try{
+      localStorage.setItem(LS_NAME, (pgName.value||'').trim().slice(0,24));
+      localStorage.setItem(LS_SCHOOL, (pgSchool.value||'').trim().slice(0,40));
+      localStorage.setItem(LS_CITY, (pgCity.value||'').trim().slice(0,40));
+      localStorage.setItem(LS_EMAIL, (pgEmail.value||'').trim().slice(0,80));
+      const st = licenseStatus();
+      let code = (pgLicense.value||'').trim().toUpperCase();
+      if(false && !st.active){
+        if(isValidLicenseFormat(code)){
+          localStorage.setItem(LS_LIC, code);
+          localStorage.setItem(LS_LIC_AT, new Date().toISOString());
+        }
+      }
+    }catch(e){}
+  }
+
+
+  // Erstes Gate -> Profile Gate
+  if(gateBtn){
+    gateBtn.addEventListener('click', ()=>{
+      gateBtn.classList.add('exit');
+      setTimeout(()=>{
+        gate.classList.add('hide');
+        profile.classList.remove('hide');
+        loadPrefill();
+      }, 320);
+      try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){}
+    }, {passive:false});
+  }
+
+  ['input','change','keyup'].forEach(evt=>{
+    pgName?.addEventListener(evt, validate, {passive:false});
+    pgEmail?.addEventListener(evt, validate, {passive:false});
+    pgLicense?.addEventListener(evt, ()=>{ renderLicStatus(); validate(); }, {passive:false});
+  });
+
+  pgContinue?.addEventListener('click', ()=>{
+    saveAll();
+    try{ renderUserBadge(); }catch(e){}
+    // weiter zum eigentlichen App-Fenster
+    profile.classList.add('hide');
+    appWrap.classList.remove('hide');
+    try{ if(navigator.vibrate) navigator.vibrate(10); }catch(e){}
+  }, {passive:false});
+})();
+
+
+// ==== Tipp-Rotation ====
+(function(){
+  const tips = [
+    "💡 Tipp: Im Kreisverkehr hat der Verkehr im Kreis Vorrang.",
+    "💡 Tipp: Abstand = halber Tachowert (m) bei trockener Fahrbahn.",
+    "💡 Tipp: Gelb heißt: anhalten, wenn es sicher möglich ist.",
+    "💡 Tipp: Fußgänger am Zebrastreifen haben Vorrang.",
+    "💡 Tipp: Auf Autobahnen grundsätzlich links überholen.",
+    "💡 Tipp: Schulterblick nicht vergessen!",
+    "💡 Tipp: Winterreifenpflicht bei winterlichen Bedingungen.",
+    "💡 Tipp: Stoppschild = immer vollständig anhalten.",
+    "💡 Tipp: Verkehrszeichen beachten – sie retten Leben.",
+    "💡 Tipp: Blickführung weit nach vorne richten."
+  ];
+  let idx = 0;
+  const badge = document.getElementById('tipLine');
+  function showTip(){
+    if(!badge) return;
+    idx = (idx + 1) % tips.length;
+    badge.style.opacity = 0;
+    setTimeout(()=>{
+      badge.textContent = tips[idx];
+      badge.style.opacity = 1;
+    }, 300);
+  }
+  if(badge){
+    badge.style.transition = "opacity 0.3s ease";
+    showTip();
+    setInterval(showTip, 10000);
+  }
+})();
+
+
+// Lizenz-Guard beim Laden: Falls abgelaufen, App verstecken und ProfileGate zeigen.
+(function(){
+  const st = (function(){
+    try{
+      const code = (localStorage.getItem('fs_license_code_v1')||'').toUpperCase();
+      const atIso = localStorage.getItem('fs_license_activated_at_v1')||'';
+      if(!code || !atIso) return { active:false };
+      function addMonths(date, months){
+        const d = new Date(date.getTime());
+        const n = d.getDate();
+        d.setMonth(d.getMonth()+months);
+        if(d.getDate() < n){ d.setDate(0); }
+        return d;
+      }
+      const at = new Date(atIso);
+      const exp = addMonths(at, 6);
+      const now = new Date();
+      return { active: now < exp };
+    }catch(e){ return { active:false }; }
+  })();
+  const profile = document.getElementById('profileGate');
+  const appWrap = document.getElementById('appWrap');
+  const gate = document.getElementById('gate');
+  if(false && !st.active){
+    // Falls jemand versucht, direkt ins App-Fenster zu springen
+    if(appWrap && !appWrap.classList.contains('hide')) appWrap.classList.add('hide');
+    if(gate && !gate.classList.contains('hide')){ /* normaler Flow über Willkommensbutton */ }
+    else { if(profile) profile.classList.remove('hide'); }
+  }
+})();
+
+
+// === Smooth view transitions (gate -> profile -> app) ===
+function xfade(fromEl, toEl, onDone){
+  try{
+    if(fromEl){
+      fromEl.classList.remove('active');
+      // nach der Transition ausblenden
+      setTimeout(()=>{ fromEl.classList.add('hide'); if(onDone) onDone(); }, 300);
+    }
+    if(toEl){
+      toEl.classList.remove('hide');
+      requestAnimationFrame(()=> toEl.classList.add('active'));
+    }
+  }catch(e){ if(onDone) onDone(); }
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  // initial: nur gate aktiv sichtbar
+  const gate = document.getElementById('gate');
+  const profile = document.getElementById('profileGate');
+  const appWrap = document.getElementById('appWrap');
+  if(gate){ gate.classList.add('active'); }
+  if(profile){ profile.classList.remove('active'); }
+  if(appWrap){ appWrap.classList.remove('active'); }
+}, {once:true});
+
+
+// === Icon Dashboard logic ===
+(function(){
+  const views = document.getElementById('tilesViews');
+  function show(view){
+    views?.querySelectorAll('.tilesView').forEach(v=>v.classList.add('hide'));
+    const el = views?.querySelector(`.tilesView[data-view="${view}"]`);
+    if(el) el.classList.remove('hide');
+    try{ window.scrollTo({top:0, behavior:'instant'}); }catch(e){}
+  }
+  window.tileNav = (v)=> show(v);
+  window.tileBack = ()=> show('');
+
+  // Mission sync
+  function syncMission(){
+    try{
+      const g = JSON.parse(localStorage.getItem('fs_daily_goal_v2')||'{}');
+      const arc = document.getElementById('goalArcMini');
+      const txt = document.getElementById('goalTxtMini');
+      const ttl = document.getElementById('goalTitleMini');
+      const dsc = document.getElementById('goalDescMini');
+      const totalLen = 151;
+      const progress = g.progress || 0;
+      const target = g.target || 1;
+      const frac = Math.max(0, Math.min(1, progress/target));
+      if(arc){ arc.style.strokeDashoffset = String(totalLen*(1-frac)); }
+      if(txt){ txt.textContent = progress + '/' + target; }
+      if(ttl){ ttl.textContent = 'Tagesziel'; }
+      if(typeof g.goalId === 'number'){
+        const NAMES = ['Spiele 3 Runden','80% Trefferquote','Speedrun < 60s','Perfekte Runde','2 Modi ausprobieren'];
+        if(dsc) dsc.textContent = NAMES[g.goalId] || '—';
+      }
+    }catch(e){}
+  }
+  document.addEventListener('DOMContentLoaded', syncMission, {once:true});
+  window.addEventListener('focus', syncMission);
+})();
+
+
+
+
+
+// Adjust flyout positions for 3x2 layout
+(function(){
+  const q = s => document.querySelector(s);
+  const modeTile = q('#iconDash .tile.blue');
+  const diffTile = q('#iconDash .tile.purple');
+  const rulesTile = q('#iconDash .tile.teal');
+  const missTile = q('#iconDash .tile.amber');
+  const lexTile  = q('#iconDash .tile.slate');
+  const startTile= q('#iconDash .tile.green');
+
+  const flyMode = q('#flyMode');
+  const flyDiff = q('#flyDiff');
+  const flyRules= q('#flyRules');
+  const flyMission=q('#flyMission');
+
+  function positionFlyout(tile, panel, side){
+    if(!tile || !panel) return;
+    const rect = tile.getBoundingClientRect();
+    panel.style.top = rect.top + 'px';
+    if(side==='left'){
+      panel.style.left = (rect.left - panel.offsetWidth - 20) + 'px';
+      panel.style.right = 'auto';
+    } else {
+      panel.style.left = (rect.right + 20) + 'px';
+      panel.style.right = 'auto';
+    }
+  }
+
+  function bind(tile, panel, side){
+    if(!tile || !panel) return;
+    tile.addEventListener('mouseenter', ()=>{
+      positionFlyout(tile, panel, side);
+      panel.classList.add('show');
+    });
+    tile.addEventListener('mouseleave', (e)=>{
+      if(panel.contains(e.relatedTarget)) return;
+      panel.classList.remove('show');
+    });
+    panel.addEventListener('mouseleave', (e)=>{
+      if(tile.contains(e.relatedTarget)) return;
+      panel.classList.remove('show');
+    });
+    tile.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const isOpen = panel.classList.contains('show');
+      document.querySelectorAll('.flyout').forEach(p=>p.classList.remove('show'));
+      if(!isOpen){
+        positionFlyout(tile, panel, side);
+        panel.classList.add('show');
+      }
+    });
+  }
+
+  // bind(modeTile, flyMode, 'left'); // disabled: using modeFly
+  // bind(diffTile, flyDiff, 'right'); // disabled: using diffFly
+  bind(rulesTile, flyRules, 'left');
+bind(missTile, flyMission, 'right');
+
+  document.addEventListener('click', (e)=>{
+    if(!e.target.closest('.flyout') && !e.target.closest('#iconDash .tile')){
+      document.querySelectorAll('.flyout').forEach(p=>p.classList.remove('show'));
+    }
+  });
+})();
+
+
+
+// === Profile Line Fill (enhanced keys) ===
+(function(){
+  function get(keys){
+    for(const k of keys){
+      try{
+        const v = localStorage.getItem(k);
+        if(v && v.trim().length) return v;
+      }catch(e){}
+    }
+    return "";
+  }
+  function getProfile(){
+    // structured objects
+    try{
+      const cand = ['fs_profile','fs_user_profile','user_profile'];
+      for(const key of cand){
+        const obj = JSON.parse(localStorage.getItem(key)||'null');
+        if(obj && (obj.name || obj.school || obj.city)) return obj;
+      }
+    }catch(e){}
+    // common fallbacks from previous versions
+    const name = get(['fs_last_name_v1','fs_name','pg_name','user_name','fs_last_fullname_v1']);
+    const school = get(['fs_last_school_v1','fs_school','pg_school','user_school']);
+    const city = get(['fs_last_city_v1','fs_city','pg_city','user_city']);
+    return {name, school, city};
+  }
+  function fill(){
+    const p = getProfile();
+    const line = document.getElementById('profileLine');
+    if(!line) return;
+    const n = document.getElementById('plName');
+    const s = document.getElementById('plSchool');
+    const c = document.getElementById('plCity');
+    const has = (p.name && p.name.trim()) || (p.school && p.school.trim()) || (p.city && p.city.trim());
+    if(has){
+      if(n) n.textContent = p.name || '—';
+      if(s) s.textContent = p.school || '—';
+      if(c) c.textContent = p.city || '—';
+      line.style.display = 'flex';
+    }else{
+      line.style.display = 'none';
+    }
+  }
+  document.addEventListener('DOMContentLoaded', fill, {once:true});
+  window.addEventListener('storage', fill);
+  window.showProfileLineNow = fill;
+})();  
+
+
+// === Stats Line updater ===
+(function(){
+  function getNum(keys, def=0){
+    for(const k of keys){
+      try{
+        const v = localStorage.getItem(k);
+        if(v!=null && v!=='' && !isNaN(Number(v))) return Number(v);
+      }catch(e){}
+    }
+    return def;
+  }
+  function fill(){
+    const streak = getNum(['fs_streak','fs_streak_v1','streak','user_streak'], 0);
+    const xp     = getNum(['fs_xp','fs_xp_v1','xp','points','fs_points'], 0);
+    const levelN = getNum(['fs_level','fs_level_v1','level','user_level'], 1);
+    const s = document.getElementById('stStreak'); if(s) s.textContent = String(streak);
+    const x = document.getElementById('stXP'); if(x) x.textContent = xp + ' XP';
+    const l = document.getElementById('stLevel'); if(l) l.textContent = 'Lv ' + levelN;
+  }
+  document.addEventListener('DOMContentLoaded', fill, {once:true});
+  window.addEventListener('storage', fill);
+  window.showStatsLineNow = fill;
+})();
+
+
+// === In-card mode settings toggle (only inside the main card) ===
+(function(){
+  const card = document.getElementById('iconDash');
+  if(!card) return;
+  const grid = card.querySelector('#tilesStage');
+  const modePanel = card.querySelector('#modeSettings');
+  const backBtn = card.querySelector('#btnBackTiles');
+
+  // Find the "Modus" tile by its text
+  const tiles = Array.from(card.querySelectorAll('.tiles5 .tile'));
+  const modeTile = tiles.find(t => (t.textContent||'').trim().toLowerCase().startsWith('modus'));
+
+  function showMode(){
+    if(grid) grid.classList.add('hide');
+    if(modePanel){
+      modePanel.classList.remove('hide');
+      modePanel.setAttribute('aria-hidden', 'false');
+    }
+  }
+  function showGrid(){
+    if(modePanel){
+      modePanel.classList.add('hide');
+      modePanel.setAttribute('aria-hidden', 'true');
+    }
+    if(grid) grid.classList.remove('hide');
+  }
+
+  if(modeTile){
+    modeTile.addEventListener('click', (e)=>{
+      e.preventDefault();
+      showMode();
+    });
+  }
+  if(backBtn){
+    backBtn.addEventListener('click', (e)=>{
+      e.preventDefault();
+      showGrid();
+    });
+  }
+
+  // Hook up option buttons to call your existing setMode if present
+  modePanel?.querySelectorAll('.opt').forEach(btn => {
+    btn.addEventListener('click', ()=>{
+      const m = btn.getAttribute('data-mode');
+      if(typeof window.setMode === 'function'){ try{ window.setMode(m); }catch(e){} }
+      // optionally start directly: if you want auto-start, uncomment next line
+      // if(typeof window.start === 'function'){ try{ window.start(); }catch(e){} }
+      showGrid();
+    });
+  });
+
+  // Expose helpers if needed elsewhere
+  window._tilesShowGrid = showGrid;
+  window._tilesShowMode = showMode;
+})();
+
+</script>
+
+<script>
+(function(){
+  const fly = document.getElementById('modeFly');
+  const left = document.getElementById('mfLeft');
+  const right = document.getElementById('mfRight');
+
+  // storage key consistent with app
+  const LS = { mode:'fs_mode' };
+  const MODES = ['classic','image','drag','blitz'];
+
+  function currentMode(){
+    try{ return localStorage.getItem(LS.mode) || 'classic'; }catch(e){ return 'classic'; }
+  }
+  function saveMode(m){
+    try{ localStorage.setItem(LS.mode, m); }catch(e){}
+    // update any existing UI label if present
+    try{
+      const label = document.getElementById('modeLabel');
+      if(label){
+        const names = { classic:'📝 Klassisch', image:'📷 Bild', drag:'🧩 Drag & Drop', blitz:'⚡ Blitzrunde' };
+        label.textContent = names[m] || m;
+      }
+    }catch(e){}
+    // also call applyMode if it exists in page logic
+    try{ if(typeof window.applyMode === 'function') window.applyMode(m); }catch(e){}
+  }
+
+  function setSelectedIcon(m){
+    fly.querySelectorAll('.iconBtn').forEach(b => b.classList.toggle('sel', b.dataset.mode === m));
+  }
+
+  function posGroupsAround(tile){
+    const r = tile.getBoundingClientRect();
+    const gapX = 90; // distance from tile center horizontally
+    const groupH = left.getBoundingClientRect().height;
+    const top = r.top + (r.height/2) - (groupH/2);
+    left.style.top = top + 'px';
+    right.style.top = top + 'px';
+    // left group to the left
+    left.style.left = (r.left - gapX) + 'px';
+    // right group to the right
+    right.style.left = (r.right + 20) + 'px';
+  }
+
+  function openFly(tile){ if(!fly || !left || !right) return; try{ window.closeDiffFly(); }catch(e){}
+    fly.style.display = 'block';
+    document.body.classList.add('mode-fly-open');
+    posGroupsAround(tile);
+    setSelectedIcon(currentMode());
+    // force transition
+    requestAnimationFrame(()=> fly.classList.add('show'));
+  }
+  function closeFly(){
+    if(!fly) return;
+    fly.classList.remove('show');
+    setTimeout(()=>{ fly.style.display='none'; document.body.classList.remove('mode-fly-open'); }, 180);
+  }
+
+  function toggleFly(tile){
+    if(!fly) return;
+    if(fly.style.display === 'block'){ closeFly(); }
+    else { openFly(tile); }
+  }
+
+  // Bind: find the Modus tile (first tile in the grid or with 🎲 emoji)
+  function findModeTile(){
+    const grid = document.querySelector('#tilesStage .tiles5.centercol');
+    if(!grid) return null;
+    // heuristic: first button in the grid is Mode
+    const firstBtn = grid.querySelector('.tile');
+    if(firstBtn) return firstBtn;
+    return null;
+  }
+
+  const modeTile = findModeTile();
+  if(modeTile){
+    modeTile.style.position = 'relative';
+    modeTile.addEventListener('click', (e)=>{
+      e.preventDefault();
+      toggleFly(modeTile);
+    }, {passive:false});
+  }
+
+  // Click handlers on icons
+  fly?.addEventListener('click', (e)=>{
+    const b = e.target.closest('.iconBtn');
+    if(!b) return;
+    const m = b.dataset.mode;
+    saveMode(m);
+    setSelectedIcon(m);
+    closeFly();
+  }, {passive:false});
+
+  // Close on outside click / ESC
+  document.addEventListener('click', (e)=>{
+    if(!fly || fly.style.display!=='block') return;
+    if(e.target.closest('#modeFly') || e.target.closest('#tilesStage .tile')) return;
+    closeFly();
+  }, {capture:true});
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape') closeFly();
+  });
+
+  // Reposition on resize/scroll
+  window.addEventListener('resize', ()=>{
+    if(!fly || fly.style.display!=='block') return;
+    const tile = findModeTile(); if(tile) posGroupsAround(tile);
+  });
+  window.addEventListener('scroll', ()=>{
+    if(!fly || fly.style.display!=='block') return;
+    const tile = findModeTile(); if(tile) posGroupsAround(tile);
+  });
+
+})();
+</script>
+
+<script>
+(function(){
+  const fly = document.getElementById('diffFly');
+  const left = document.getElementById('dfLeft');
+  const right = document.getElementById('dfRight');
+  const LS = { diff: 'fs_diff' };
+
+  function currentDiff(){
+    try{ return localStorage.getItem(LS.diff) || 'medium'; }catch(e){ return 'medium'; }
+  }
+  function saveDiff(d){
+    try{ localStorage.setItem(LS.diff, d); }catch(e){}
+    try{ if(typeof window.applyDifficulty === 'function') window.applyDifficulty(d); }catch(e){}
+  }
+  function setSelectedIcon(d){
+    fly.querySelectorAll('.iconBtn').forEach(b => b.classList.toggle('sel', b.dataset.diff === d));
+  }
+
+  function posGroupsAround(tile){
+    const r = tile.getBoundingClientRect();
+    const gapX = 90;
+    const groupH = left.getBoundingClientRect().height;
+    const top = r.top + (r.height/2) - (groupH/2);
+    left.style.top = top + 'px';
+    right.style.top = top + 'px';
+    left.style.left = (r.left - gapX) + 'px';
+    right.style.left = (r.right + 20) + 'px';
+  }
+
+  function openFly(tile){ if(!fly || !left || !right) return; try{ window.closeDiffFly(); }catch(e){}
+    fly.style.display = 'block';
+    document.body.classList.add('mode-fly-open'); // reuse same block for no-selection
+    posGroupsAround(tile);
+    setSelectedIcon(currentDiff());
+    requestAnimationFrame(()=> fly.classList.add('show'));
+  }
+  function closeFly(){
+    if(!fly) return;
+    fly.classList.remove('show');
+    setTimeout(()=>{ fly.style.display='none'; document.body.classList.remove('mode-fly-open'); }, 180);
+  }
+  function toggleFly(tile){
+    if(!fly) return;
+    if(fly.style.display === 'block'){ closeFly(); } else { openFly(tile); }
+  }
+
+  function findDifficultyTile(){
+    const grid = document.querySelector('#tilesStage .tiles5.centercol');
+    if(!grid) return null;
+    const tiles = grid.querySelectorAll('.tile');
+    if(tiles.length >= 2) return tiles[1];
+    return null;
+  }
+
+  const diffTile = findDifficultyTile();
+  if(diffTile){
+    diffTile.style.position = 'relative';
+    diffTile.addEventListener('click', (e)=>{
+      e.preventDefault();
+            // Ensure mode flyout is closed before opening difficulty
+      try{ window.closeModeFly(); }catch(e){}
+      toggleFly(diffTile);
+    }, {passive:false});
+  }
+
+  // click handlers for choosing difficulty
+  fly?.addEventListener('click', (e)=>{
+    const b = e.target.closest('.iconBtn');
+    if(!b) return;
+    const d = b.dataset.diff;
+    saveDiff(d);
+    setSelectedIcon(d);
+    closeFly();
+  }, {passive:false});
+
+  // Close on outside click / ESC
+  document.addEventListener('click', (e)=>{
+    if(!fly || fly.style.display!=='block') return;
+    if(e.target.closest('#diffFly') || e.target.closest('#tilesStage .tile')) return;
+    closeFly();
+  }, {capture:true});
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape') closeFly();
+  });
+
+  // Reposition on resize/scroll
+  const rep = ()=>{
+    if(!fly || fly.style.display!=='block') return;
+    const tile = findDifficultyTile(); if(tile) posGroupsAround(tile);
+  };
+  window.addEventListener('resize', rep);
+  window.addEventListener('scroll', rep);
+})();
+</script>
+
+<script>
+// === Global helpers to close flyouts ===
+window.closeModeFly = function(){
+  try{
+    const mf = document.getElementById('modeFly');
+    if(mf && mf.style.display === 'block'){
+      mf.classList.remove('show');
+      setTimeout(()=>{ mf.style.display='none'; document.body.classList.remove('mode-fly-open'); }, 150);
+    }
+  }catch(e){}
+};
+window.closeDiffFly = function(){
+  try{
+    const df = document.getElementById('diffFly');
+    if(df && df.style.display === 'block'){
+      df.classList.remove('show');
+      setTimeout(()=>{ df.style.display='none'; document.body.classList.remove('mode-fly-open'); }, 150);
+    }
+  }catch(e){}
+};
+</script>
+
+<script>
+// --- Safe guards after removing the 4th icon ---
+(function(){
+  // Wrap updateRulesReveal to prevent crashes if some rule entry is missing
+  const _origUpdate = window.updateRulesReveal;
+  if (typeof _origUpdate === 'function') {
+    window.updateRulesReveal = function(){
+      try {
+        // Null-safety for common shapes: (rule) or (rulesArray)
+        if (arguments.length >= 1) {
+          const arg = arguments[0];
+          if (Array.isArray(arg)) {
+            // filter out falsy items or missing label nodes
+            arguments[0] = arg.filter(x => !!x && (!!x.label || !!x.node || !!x.el));
+          } else if (!arg || (!arg.label && !arg.node && !arg.el)) {
+            // nothing usable — short-circuit to avoid errors
+            return;
+          }
+        }
+        return _origUpdate.apply(this, arguments);
+      } catch (e) {
+        console.warn('updateRulesReveal suppressed an error:', e);
+      }
+    };
+  }
+
+  // Wrap applyMode similarly (some code might touch removed indices)
+  const _origApplyMode = window.applyMode;
+  if (typeof _origApplyMode === 'function') {
+    window.applyMode = function(){
+      try {
+        return _origApplyMode.apply(this, arguments);
+      } catch (e) {
+        console.warn('applyMode suppressed an error:', e);
+      }
+    };
+  }
+})();
+</script>
+
+<script>
+(function(){
+  const LS = { mode:'fs_mode', diff:'fs_diff' };
+  const get = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+  const startTile = document.getElementById('startTile');
+
+  function isReady(){
+    return !!(get(LS.mode) && get(LS.diff));
+  }
+
+  function updateStartTile(){
+    if(!startTile) return;
+    if(isReady()){
+      startTile.setAttribute('aria-disabled','false');
+      startTile.classList.add('enabled');
+    }else{
+      startTile.setAttribute('aria-disabled','true');
+      startTile.classList.remove('enabled');
+    }
+  }
+  window.updateStartTile = updateStartTile;
+
+  document.addEventListener('DOMContentLoaded', updateStartTile);
+  window.addEventListener('storage', updateStartTile);
+
+  // also update when selecting icons in flyouts
+  document.addEventListener('click', (e)=>{
+    if(e.target.closest('#modeFly .iconBtn') || e.target.closest('#diffFly .iconBtn')){
+      setTimeout(updateStartTile, 0);
+    }
+  }, {capture:true});
+
+  // click handler for Start tile
+  document.addEventListener('click', (e)=>{
+    const btn = e.target.closest('#startTile');
+    if(!btn) return;
+    const disabled = btn.getAttribute('aria-disabled') === 'true';
+    if(disabled){
+      // optional: small nudge feedback
+      return;
+    }
+    try{
+      if (typeof window.startQuiz === 'function') { window.startQuiz(); }
+    }catch(err){
+      console.error(err);
+      alert('Quiz konnte nicht gestartet werden.');
+    }
+  });
+})();
+</script>
+
+<script>
+// Minimal startQuiz implementation
+(function(){
+  const LS = { mode:'fs_mode', diff:'fs_diff' };
+  function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  
+window.startQuiz = function(){
+  if (window.__starting) return;
+  window.__starting = true;
+  const mode = get(LS.mode);
+  const diff = get(LS.diff);
+  // Force Classic mode: limit to 10 random questions per start
+  try {
+    if (mode === 'classic' && typeof cshuffle === 'function' && Array.isArray(window.QUESTIONS_CLASSIC)) {
+      window.QUESTIONS_CLASSIC = cshuffle(window.QUESTIONS_CLASSIC.slice()).slice(0, 10);
+    }
+  } catch(e){}
+  // Limit Classic mode to 10 random questions per start (and reshuffle each time)
+  try {
+    if (mode === 'classic' && typeof cshuffle === 'function' && Array.isArray(window.QUESTIONS_CLASSIC)) {
+      window.QUESTIONS_CLASSIC = cshuffle(window.QUESTIONS_CLASSIC.slice()).slice(0, 10);
+    } else if (mode === 'image' && typeof cshuffle === 'function' && Array.isArray(window.QUESTIONS_IMAGE)) {
+      // keep image mode behavior as-is (only reshuffle if desired)
+      window.QUESTIONS_IMAGE = cshuffle(window.QUESTIONS_IMAGE.slice());
+    } else if (mode === 'drag' && typeof window.buildDragQuestionsFromPool === 'function') {
+      window.QUESTIONS_DRAG = window.buildDragQuestionsFromPool();
+    }
+  } catch(e){ /* ignore */ }
+
+  if(!mode || !diff){ window.__starting = false; return; }
+  try{
+    if (typeof window.applyMode === 'function') window.applyMode(mode);
+    if (typeof window.applyDiff === 'function') window.applyDiff(diff);
+    if (typeof window.start === 'function') {
+      window.start();
+    } else if (typeof window.setView === 'function') {
+      window.setView('quiz');
+    } else {
+      // fallback event so any listener can react
+      try{ window.dispatchEvent(new CustomEvent('quiz:start', { detail:{mode, diff} })); }catch(e){}
+    }
+  } finally {
+    setTimeout(function(){ window.__starting = false; }, 600);
+  }
+};
+
+})();
+</script>
+
+<script>
+(function(){
+  const LS = { mode:'fs_mode', diff:'fs_diff' };
+  const get = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+  const $ = (sel)=>document.querySelector(sel);
+
+  // --- Enable/disable Start tile based on selections
+  function updateStartTile(){
+    const startTile = $('#startTile');
+    if(!startTile) return;
+    const ready = !!(get(LS.mode) && get(LS.diff));
+    startTile.setAttribute('aria-disabled', ready ? 'false' : 'true');
+    startTile.classList.toggle('enabled', ready);
+  }
+
+  document.addEventListener('DOMContentLoaded', updateStartTile);
+  window.addEventListener('storage', updateStartTile);
+  document.addEventListener('click', (e)=>{
+    if(e.target.closest('#modeFly .iconBtn') || e.target.closest('#diffFly .iconBtn')){
+      setTimeout(updateStartTile, 0);
+    }
+  }, {capture:true});
+
+  // --- Minimal startQuiz implementation that works with this file's structure
+  // Debounce to avoid double triggers
+  let starting = false;
+  
+window.startQuiz = function(){
+  if (window.__starting) return;
+  window.__starting = true;
+  const mode = get(LS.mode);
+  const diff = get(LS.diff);
+  // Limit Classic mode to 10 random questions per start (and reshuffle each time)
+  try {
+    if (mode === 'classic' && typeof cshuffle === 'function' && Array.isArray(window.QUESTIONS_CLASSIC)) {
+      window.QUESTIONS_CLASSIC = cshuffle(window.QUESTIONS_CLASSIC.slice()).slice(0, 10);
+    } else if (mode === 'image' && typeof cshuffle === 'function' && Array.isArray(window.QUESTIONS_IMAGE)) {
+      // keep image mode behavior as-is (only reshuffle if desired)
+      window.QUESTIONS_IMAGE = cshuffle(window.QUESTIONS_IMAGE.slice());
+    } else if (mode === 'drag' && typeof window.buildDragQuestionsFromPool === 'function') {
+      window.QUESTIONS_DRAG = window.buildDragQuestionsFromPool();
+    }
+  } catch(e){ /* ignore */ }
+
+  if(!mode || !diff){ window.__starting = false; return; }
+  try{
+    if (typeof window.applyMode === 'function') window.applyMode(mode);
+    if (typeof window.applyDiff === 'function') window.applyDiff(diff);
+    if (typeof window.start === 'function') {
+      window.start();
+    } else if (typeof window.setView === 'function') {
+      window.setView('quiz');
+    } else {
+      // fallback event so any listener can react
+      try{ window.dispatchEvent(new CustomEvent('quiz:start', { detail:{mode, diff} })); }catch(e){}
+    }
+  } finally {
+    setTimeout(function(){ window.__starting = false; }, 600);
+  }
+};
+
+      const namesDiff = { easy:'🐣 Leicht', medium:'🚗 Mittel', hard:'🏎️ Schwer', extreme:'💀 Extrem' };
+
+      const modeLabel = $('#modeLabel');
+      const diffLabel = $('#diffLabel');
+      if(modeLabel) modeLabel.textContent = namesMode[mode] || mode;
+      if(diffLabel) diffLabel.textContent = namesDiff[diff] || diff;
+
+      // Fire custom event so any internal quiz engine can hook in
+      try{
+        const evt = new CustomEvent('quiz:start', { detail: { mode, diff } });
+        window.dispatchEvent(evt);
+      }catch(e){}
+
+      // If there's a global render/init present, call it
+      if(typeof window.initQuiz === 'function') window.initQuiz({ mode, diff });
+      if(typeof window.playQuiz === 'function') window.playQuiz(mode, diff);
+      if(typeof window.beginQuiz === 'function') window.beginQuiz(mode, diff);
+      if(typeof window.startGame === 'function') window.startGame(mode, diff);
+      if(typeof window.launchQuiz === 'function') window.launchQuiz(mode, diff);
+    } finally {
+      setTimeout(()=>{ starting = false; }, 600);
+    }
+  };
+
+  // --- Click handler for Start tile
+  document.addEventListener('click', (e)=>{
+    const startTile = e.target.closest('#startTile');
+    if(!startTile) return;
+    if(startTile.getAttribute('aria-disabled') === 'true') return;
+    // Close flyouts if open
+    try{ const modeFly = $('#modeFly'); if(modeFly){ modeFly.classList.remove('show'); modeFly.style.display = 'none'; } }catch(e){}
+    try{ const diffFly = $('#diffFly'); if(diffFly){ diffFly.classList.remove('show'); diffFly.style.display = 'none'; } }catch(e){}
+    startQuiz();
+  });
+
+  // Optional: ESC closes flyouts
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='Escape'){
+      try{ const modeFly = $('#modeFly'); if(modeFly){ modeFly.classList.remove('show'); modeFly.style.display = 'none'; } }catch(e){}
+      try{ const diffFly = $('#diffFly'); if(diffFly){ diffFly.classList.remove('show'); diffFly.style.display = 'none'; } }catch(e){}
+    }
+  });
+})();
+</script>
+
+<script>
+// === Stats line updater (XP / Level / Streak) ===
+(function(){
+  const getNum = (k, def=0) => { try{ const v = localStorage.getItem(k); return v==null?def:Number(v); }catch(e){ return def; } };
+  const getStreak = () => { try{ return (JSON.parse(localStorage.getItem('fs_streak_v1')||'{}').count)||0; }catch(e){ return 0; } };
+  const LVL_STEP = 100;
+  const levelFromXP = (xp) => Math.floor(xp / LVL_STEP) + 1;
+
+  function renderStatsLine(){
+    const stStreak = document.getElementById('stStreak');
+    const stXP     = document.getElementById('stXP');
+    const stLevel  = document.getElementById('stLevel');
+    if(!stStreak && !stXP && !stLevel) return;
+
+    const xp = getNum('fs_xp_v1', 0);
+    const lvl = levelFromXP(xp);
+    const streak = getStreak();
+
+    if(stStreak) stStreak.textContent = String(streak);
+    if(stXP)     stXP.textContent     = String(xp);
+    if(stLevel)  stLevel.textContent  = String(lvl);
+  }
+
+  document.addEventListener('DOMContentLoaded', renderStatsLine, { once:true });
+  window.addEventListener('storage', renderStatsLine);
+  window.addEventListener('xp:change', renderStatsLine);
+  window.renderStatsLine = renderStatsLine;
+})();
+</script>
+
+<script>
+// First-login hydration: ensure stats show on the very first open
+(function(){
+  const LVL_STEP = 100;
+  const levelFromXP = (xp) => Math.floor(xp / LVL_STEP) + 1;
+  const getNum = (k, def=0)=>{ try{ const v = localStorage.getItem(k); return v==null?def:Number(v); }catch(e){ return def; } };
+  const getStreak = ()=>{ try{ return (JSON.parse(localStorage.getItem('fs_streak_v1')||'{}').count)||0; }catch(e){ return 0; } };
+
+  function renderStatsFallback(){
+    const stStreak = document.getElementById('stStreak');
+    const stXP     = document.getElementById('stXP');
+    const stLevel  = document.getElementById('stLevel');
+    if(!stStreak && !stXP && !stLevel) return;
+    const xp = getNum('fs_xp_v1', 0);
+    const lvl = levelFromXP(xp);
+    const streak = getStreak();
+    if(stStreak) stStreak.textContent = String(streak);
+    if(stXP)     stXP.textContent     = String(xp);
+    if(stLevel)  stLevel.textContent  = String(lvl);
+  }
+
+  function renderAll(){
+    try{ if(typeof window.renderLevelBadge==='function') window.renderLevelBadge(); }catch(e){}
+    try{ if(typeof window.renderStatsLine==='function') window.renderStatsLine(); else renderStatsFallback(); }catch(e){ renderStatsFallback(); }
+  }
+
+  // Run on first DOM ready & load
+  document.addEventListener('DOMContentLoaded', renderAll, { once:true });
+  window.addEventListener('load', renderAll);
+
+  // Also re-run when tab becomes visible (first open after login)
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) renderAll(); });
+
+  // Retry loop for async login population (e.g., first app boot)
+  (function retryHydrate(max=12, every=250){
+    let tries = 0;
+    const iv = setInterval(()=>{
+      tries++;
+      // Consider "ready" once xp or streak keys exist (or after N tries anyway)
+      const hasXP = localStorage.getItem('fs_xp_v1') !== null;
+      const hasStreak = localStorage.getItem('fs_streak_v1') !== null;
+      renderAll();
+      if(hasXP || hasStreak || tries >= max){ clearInterval(iv); }
+    }, every);
+  })();
+
+  // When XP changes elsewhere in the app
+  window.addEventListener('xp:change', renderAll);
+  // When storage changes (other tabs/windows)
+  window.addEventListener('storage', renderAll);
+})();
+</script>
+
+<script>
+// Close open flyouts (mode/diff) when Start is clicked, then start quiz
+(function(){
+  function closeFly(id){
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.classList.remove('show');
+    el.style.display = 'none';
+  }
+  function handleStartClick(e){
+    closeFly('modeFly');
+    closeFly('diffFly');
+    // Do not block existing start logic
+    try{ if(typeof window.startQuiz==='function') window.startQuiz(); }catch(err){}
+  }
+  // attach once DOM is ready
+  document.addEventListener('DOMContentLoaded', function(){
+    const startBtn = document.getElementById('startTile');
+    if(startBtn){
+      // capture to ensure we run even if other handlers stop propagation
+      startBtn.addEventListener('click', handleStartClick, {capture:true});
+    }
+  });
+})();
+</script>
+
+<script>
+// Change ONLY the symbols of the three difficulty buttons, keep elements & listeners intact
+(function () {
+  function setIcon(diff, emoji){
+    var btn = document.querySelector('#diffFly .iconBtn[data-diff="'+diff+'"]');
+    if(btn){ btn.textContent = emoji; } // only text, element stays (listeners intact)
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){
+      setIcon('easy','🐢');
+      setIcon('medium','🚗');
+      setIcon('hard','🏎️');
+    }, { once:true });
+  } else {
+    setIcon('easy','🐢');
+    setIcon('medium','🚗');
+    setIcon('hard','🏎️');
+  }
+})();
+</script>
+<script>
+
+// --- Patch: ensure mode/diff tiles open new icon fly-ins only ---
+(function(){
+  const modeTile = (function(){
+    const grid = document.querySelector('#tilesStage .tiles5.centercol');
+    return grid ? grid.querySelector('.tile') : null;
+  })();
+  const secondTile = (function(){
+    const grid = document.querySelector('#tilesStage .tiles5.centercol');
+    if(!grid) return null;
+    const tiles = grid.querySelectorAll('.tile');
+    return tiles && tiles[1] ? tiles[1] : null;
+  })();
+  if (modeTile && typeof window.toggleFly === 'function'){
+    modeTile.addEventListener('click', function(e){
+      e.preventDefault();
+      window.toggleFly(modeTile);
+    }, {capture:true});
+  }
+  if (secondTile && typeof window.toggleDiff === 'function'){
+    secondTile.addEventListener('click', function(e){
+      e.preventDefault();
+      window.toggleDiff(secondTile);
+    }, {capture:true});
+  }
+})();
+
+</script>
+
+
+<script>
+// Ensure the Drag&Drop question pool is randomized on every new round
+(function(){
+  if (typeof buildDragQuestionsFromPool !== 'function') return;
+  function refreshDragPool(){
+    try { window.QUESTIONS_DRAG = buildDragQuestionsFromPool(); } catch(e){ console.warn(e); }
+  }
+  // Initialize once
+  refreshDragPool();
+  // Rebuild whenever the user starts a round (capture clicks in start area/buttons)
+  document.addEventListener('click', function(ev){
+    const t = ev.target;
+    if (!t) return;
+    const isStartBtn = (t.id === 'startBtn') || t.closest && (t.closest('#start') || t.closest('[data-start]'));
+    const looksLikeStart = /start|los|begin/i.test(t.textContent || '');
+    if (isStartBtn || looksLikeStart){
+      refreshDragPool();
+    }
+  }, true);
+  // Also rebuild when a custom event fires (if app dispatches)
+  window.addEventListener('drag:start', refreshDragPool);
+})();
+</script>
+
+
+<script>
+// === Robust random generator for Drag&Drop pool ===
+(function() {
+  const DRAG_SIGN_POOL = ["https://upload.wikimedia.org/wikipedia/commons/f/f0/Zeichen_102_-_Kreuzung_oder_Einm%C3%BCndung_mit_Vorfahrt_von_rechts%2C_StVO_1970.svg", "https://upload.wikimedia.org/wikipedia/commons/b/be/Zeichen_103-10_-_Kurve_%28links%29%2C_StVO_1992.svg", "https://upload.wikimedia.org/wikipedia/commons/7/71/Zeichen_101-51_-_Schnee-_oder_Eisgl%C3%A4tte%2C_StVO_2017.svg", "https://upload.wikimedia.org/wikipedia/commons/3/3e/Zeichen_108-10_-_Gef%C3%A4lle%2C_StVO_2017.svg", "https://upload.wikimedia.org/wikipedia/commons/4/45/Zeichen_131_-_Lichtzeichenanlage%2C_StVO_1970.svg", "https://upload.wikimedia.org/wikipedia/commons/6/6f/Zeichen_205_-_Vorfahrt_gew%C3%A4hren%21_StVO_1970.svg", "https://upload.wikimedia.org/wikipedia/commons/a/ab/Zeichen_206_-_Halt%21_Vorfahrt_gew%C3%A4hren%21_StVO_2017.svg", "https://upload.wikimedia.org/wikipedia/commons/4/46/Zeichen_250_-_Verbot_f%C3%BCr_Fahrzeuge_aller_Art%2C_StVO_1970.svg", "https://upload.wikimedia.org/wikipedia/commons/6/6c/Zeichen_251_-_Verbot_f%C3%BCr_Kraftwagen_und_sonstige_mehrspurige_Kraftfahrzeuge%2C_StVO_1992.svg", "https://upload.wikimedia.org/wikipedia/commons/b/bf/Zeichen_260_-_Verbot_f%C3%BCr_Kraftr%C3%A4der_und_Mofas_und_sonstige_mehrspurige_Kraftfahrzeuge%2C_StVO_1992.svg", "https://upload.wikimedia.org/wikipedia/commons/7/77/Zeichen_267_-_Verbot_der_Einfahrt%2C_StVO_1970.svg", "https://upload.wikimedia.org/wikipedia/commons/9/96/Zeichen_274-50_-_Zul%C3%A4ssige_H%C3%B6chstgeschwindigkeit%2C_StVO_2017.svg", "https://upload.wikimedia.org/wikipedia/commons/1/1e/Zeichen_274-130_-_Zul%C3%A4ssige_H%C3%B6chstgeschwindigkeit%2C_StVO_2017.svg", "https://upload.wikimedia.org/wikipedia/commons/5/5e/Zeichen_276_-_%C3%9Cberholverbot_f%C3%BCr_Kraftfahrzeuge_aller_Art%2C_StVO_1992.svg", "https://upload.wikimedia.org/wikipedia/commons/1/1b/Zeichen_283_-_Absolutes_Haltverbot%2C_StVO_2017.svg", "https://upload.wikimedia.org/wikipedia/commons/5/55/Zeichen_286_-_Eingeschr%C3%A4nktes_Halteverbot%2C_StVO_1970.svg", "https://upload.wikimedia.org/wikipedia/commons/2/2a/Zeichen_301_-_Vorfahrt%2C_StVO_1970.svg", "https://upload.wikimedia.org/wikipedia/commons/f/ff/Zeichen_306_-_Vorfahrtstra%C3%9Fe%2C_StVO_1970.svg", "https://upload.wikimedia.org/wikipedia/commons/e/e2/Zeichen_325.1_-_Beginn_eines_verkehrsberuhigten_Bereichs%2C_StVO_2009.svg"];
+
+  function cshuffle(a){
+    // Fisher-Yates with crypto if available
+    const arr = a.slice();
+    const rnd = (n) => {
+      if (window.crypto && crypto.getRandomValues) {
+        const u = new Uint32Array(1); crypto.getRandomValues(u);
+        return u[0] % n;
+      } else {
+        return Math.floor(Math.random()*n);
+      }
+    };
+    for (let i=arr.length-1; i>0; i--) {
+      const j = rnd(i+1);
+      [arr[i],arr[j]] = [arr[j],arr[i]];
+    }
+    return arr;
+  }
+
+  window.buildDragQuestionsFromPool = function(){
+    const chosen = cshuffle(DRAG_SIGN_POOL).slice(0,5);
+    let id = 12001;
+    return chosen.map(url => {
+      const titleMap = {
+        "https://upload.wikimedia.org/wikipedia/commons/f/f0/Zeichen_102_-_Kreuzung_oder_Einm%C3%BCndung_mit_Vorfahrt_von_rechts%2C_StVO_1970.svg": "Kreuzung/Einmündung mit Vorfahrt von rechts (Zeichen 102)",
+        "https://upload.wikimedia.org/wikipedia/commons/b/be/Zeichen_103-10_-_Kurve_%28links%29%2C_StVO_1992.svg": "Linkskurve (Zeichen 103-10)",
+        "https://upload.wikimedia.org/wikipedia/commons/7/71/Zeichen_101-51_-_Schnee-_oder_Eisgl%C3%A4tte%2C_StVO_2017.svg": "Schnee- oder Eisglätte (Zeichen 101-51)",
+        "https://upload.wikimedia.org/wikipedia/commons/3/3e/Zeichen_108-10_-_Gef%C3%A4lle%2C_StVO_2017.svg": "Gefälle (Zeichen 108-10)",
+        "https://upload.wikimedia.org/wikipedia/commons/4/45/Zeichen_131_-_Lichtzeichenanlage%2C_StVO_1970.svg": "Achtung: Lichtzeichenanlage (Zeichen 131)",
+        "https://upload.wikimedia.org/wikipedia/commons/6/6f/Zeichen_205_-_Vorfahrt_gew%C3%A4hren%21_StVO_1970.svg": "Vorfahrt gewähren (Zeichen 205)",
+        "https://upload.wikimedia.org/wikipedia/commons/a/ab/Zeichen_206_-_Halt%21_Vorfahrt_gew%C3%A4hren%21_StVO_2017.svg": "Halt. Vorfahrt gewähren (Zeichen 206)",
+        "https://upload.wikimedia.org/wikipedia/commons/4/46/Zeichen_250_-_Verbot_f%C3%BCr_Fahrzeuge_aller_Art%2C_StVO_1970.svg": "Verbot für Fahrzeuge aller Art (Zeichen 250)",
+        "https://upload.wikimedia.org/wikipedia/commons/6/6c/Zeichen_251_-_Verbot_f%C3%BCr_Kraftwagen_und_sonstige_mehrspurige_Kraftfahrzeuge%2C_StVO_1992.svg": "Verbot für Kraftwagen und mehrspurige Kfz (Zeichen 251)",
+        "https://upload.wikimedia.org/wikipedia/commons/b/bf/Zeichen_260_-_Verbot_f%C3%BCr_Kraftr%C3%A4der_und_Mofas_und_sonstige_mehrspurige_Kraftfahrzeuge%2C_StVO_1992.svg": "Verbot für Krafträder und Mofas sowie mehrspurige Kfz (Zeichen 260)",
+        "https://upload.wikimedia.org/wikipedia/commons/7/77/Zeichen_267_-_Verbot_der_Einfahrt%2C_StVO_1970.svg": "Verbot der Einfahrt (Zeichen 267)",
+        "https://upload.wikimedia.org/wikipedia/commons/9/96/Zeichen_274-50_-_Zul%C3%A4ssige_H%C3%B6chstgeschwindigkeit%2C_StVO_2017.svg": "Zulässige Höchstgeschwindigkeit 50 km/h (Zeichen 274-50)",
+        "https://upload.wikimedia.org/wikipedia/commons/1/1e/Zeichen_274-130_-_Zul%C3%A4ssige_H%C3%B6chstgeschwindigkeit%2C_StVO_2017.svg": "Zulässige Höchstgeschwindigkeit 130 km/h (Zeichen 274-130)",
+        "https://upload.wikimedia.org/wikipedia/commons/5/5e/Zeichen_276_-_%C3%9Cberholverbot_f%C3%BCr_Kraftfahrzeuge_aller_Art%2C_StVO_1992.svg": "Überholverbot für Kraftfahrzeuge aller Art (Zeichen 276)",
+        "https://upload.wikimedia.org/wikipedia/commons/1/1b/Zeichen_283_-_Absolutes_Haltverbot%2C_StVO_2017.svg": "Absolutes Haltverbot (Zeichen 283)",
+        "https://upload.wikimedia.org/wikipedia/commons/5/55/Zeichen_286_-_Eingeschr%C3%A4nktes_Halteverbot%2C_StVO_1970.svg": "Eingeschränktes Haltverbot (Zeichen 286)",
+        "https://upload.wikimedia.org/wikipedia/commons/2/2a/Zeichen_301_-_Vorfahrt%2C_StVO_1970.svg": "Vorfahrt (Zeichen 301)",
+        "https://upload.wikimedia.org/wikipedia/commons/f/ff/Zeichen_306_-_Vorfahrtstra%C3%9Fe%2C_StVO_1970.svg": "Vorfahrtstraße (Zeichen 306)",
+        "https://upload.wikimedia.org/wikipedia/commons/e/e2/Zeichen_325.1_-_Beginn_eines_verkehrsberuhigten_Bereichs%2C_StVO_2009.svg": "Beginn eines verkehrsberuhigten Bereichs (Zeichen 325.1)"
+      };
+      const prompt = `Ziehe das richtige Schild: ${titleMap[url] || 'Verkehrszeichen'}.`;
+      const others = cshuffle(DRAG_SIGN_POOL.filter(u => u !== url)).slice(0,2);
+      const options = cshuffle([
+        { img: url, correct: true },
+        { img: others[0], correct: false },
+        { img: others[1], correct: false }
+      ]);
+      return { id: id++, prompt, options };
+    });
+  };
+
+  // Hook: build fresh pool on each "Start" click (capture so we run before app mutates state)
+  function ensurePerStartRandomPool(){
+    const startBtn = document.getElementById('startBtn');
+    if (startBtn && !startBtn.__dragPoolHooked){
+      startBtn.__dragPoolHooked = true;
+      startBtn.addEventListener('click', function(){
+        try { window.QUESTIONS_DRAG = window.buildDragQuestionsFromPool(); }
+        catch(e){ /* ignore */ }
+      }, true);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', ensurePerStartRandomPool, {once:true});
+  } else {
+    ensurePerStartRandomPool();
+  }
+
+  // Fallback: if app starts Drag&Drop without clicking #startBtn, call once on first render
+  if (!window.QUESTIONS_DRAG || !Array.isArray(window.QUESTIONS_DRAG)) {
+    window.QUESTIONS_DRAG = window.buildDragQuestionsFromPool();
+  }
+})();
+</script>
+
+
+<script>
+// === Drag&Drop: always randomize when (re)entering the mode ===
+(function(){
+  function hasPool(){ return typeof window.buildDragQuestionsFromPool === 'function'; }
+  function regen(){ try{ if(hasPool()){ window.QUESTIONS_DRAG = window.buildDragQuestionsFromPool(); } }catch(e){} }
+
+  // 1) On Start button (if used)
+  function hookStartBtn(){
+    const btn = document.getElementById('startBtn');
+    if(btn && !btn.__dragRegen){
+      btn.__dragRegen = true;
+      btn.addEventListener('click', regen, true);
+    }
+  }
+
+  // 2) On clicking the Drag & Drop tile in the main tile window
+  function hookTiles(){
+    const stage = document.getElementById('tilesStage') || document;
+    if(stage && !stage.__dragTileHook){
+      stage.__dragTileHook = true;
+      stage.addEventListener('click', (ev)=>{
+        const path = ev.composedPath ? ev.composedPath() : [ev.target];
+        const node = path.find(n => n && n.closest ? n.closest('[data-mode="drag"], .tile, .chip') : null) || ev.target;
+        const txt = (node && (node.textContent||'')).toLowerCase();
+        const isDrag = (node && node.matches && (node.matches('[data-mode="drag"]'))) || /drag/.test(txt);
+        if(isDrag){ regen(); }
+      }, true);
+    }
+  }
+
+  // 3) When the drag UI is shown (MutationObserver)
+  function hookObserver(){
+    if (document.__dragObs) return;
+    const obs = new MutationObserver(()=>{
+      const dragStage = document.querySelector('.dragStage, #dragStage');
+      const answers = document.getElementById('answers');
+      if (dragStage && answers && !document.__dragJustRegen){
+        document.__dragJustRegen = true;
+        regen();
+        setTimeout(()=>{ document.__dragJustRegen = false; }, 300);
+      }
+    });
+    obs.observe(document.documentElement, {subtree:true, childList:true, attributes:true, attributeFilter:['style','class']});
+    document.__dragObs = obs;
+  }
+
+  // 4) On history navigation (back to home, then into drag)
+  window.addEventListener('popstate', hookTiles);
+  window.addEventListener('hashchange', hookTiles);
+
+  // 5) Initial
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', ()=>{ hookStartBtn(); hookTiles(); hookObserver(); }, {once:true});
+  } else {
+    hookStartBtn(); hookTiles(); hookObserver();
+  }
+})();
+</script>
+
+
+<script>
+// === Shuffle Classic & Image exactly when the user presses Start (after difficulty pick) ===
+(function(){
+  function shuffle(arr){
+    if(!Array.isArray(arr)) return arr;
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function reshuffleOnStart(){
+    try{
+      if(Array.isArray(window.QUESTIONS_CLASSIC)){
+        window.QUESTIONS_CLASSIC = shuffle(window.QUESTIONS_CLASSIC);
+      }
+      if(Array.isArray(window.QUESTIONS_IMAGE)){
+        window.QUESTIONS_IMAGE = shuffle(window.QUESTIONS_IMAGE);
+      }
+    }catch(e){/*no-op*/}
+  }
+
+  function hookStart(){
+    const btn = document.getElementById('startBtn');
+    if(btn && !btn.__reshuffleHooked){
+      btn.__reshuffleHooked = true;
+      // capture=true to run before app's own start handler
+      btn.addEventListener('click', reshuffleOnStart, true);
+    }
+  }
+
+  // In case there are alternate start buttons in the difficulty dialog
+  function hookAltStarts(){
+    const root = document;
+    root.addEventListener('click', (ev)=>{
+      const el = ev.target.closest ? ev.target.closest('button, .chip, .btn') : null;
+      if(!el) return;
+      const txt = (el.textContent||'').toLowerCase();
+      if(/^(start|los|begin)/.test(txt) || /starten|runde starten|spiel starten/.test(txt)){
+        reshuffleOnStart();
+      }
+    }, true);
+  }
+
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', ()=>{ hookStart(); hookAltStarts(); }, {once:true});
+  } else {
+    hookStart(); hookAltStarts();
+  }
+})();
+</script>
+
+</body></html>
+<script>
+// Override: mark license as optional (UI only), if status element exists.
+(function(){
+  try{
+    var el = document.getElementById('pgLicStatus');
+    if(el){
+      el.className = 'muted ok';
+      el.textContent = 'Lizenz optional — du kannst ohne Code fortfahren.';
+    }
+  }catch(e){}
+})();
+</script>
